@@ -6,6 +6,7 @@
         "declaration": false,
         "declarationMap": false,
         "allowImportingTsExtensions": true,
+        "rootDir": "../..",
         "types": ["node"]
     }
 }

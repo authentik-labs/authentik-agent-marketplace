@@ -4,6 +4,12 @@ node_modules/
 out/
 *.tsbuildinfo
 
+# MCP servers run as TypeScript directly; their node_modules is installed at
+# session start by hooks/install-deps.sh (node_modules/ is ignored above).
+
+# Local MCP server config (instance URL + scoped read-only token) — never committed
+plugins/*/mcp-servers/*/.env
+
 ### Agents ###
 
 AGENT.local.md

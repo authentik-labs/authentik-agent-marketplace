@@ -6,11 +6,28 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z, type ZodRawShape } from "zod";
 
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { parseEnvironment } from "#shared";
 import { loadConfig } from "#config";
 import { resolveDocsURL, resolveIntegrationsURL } from "#docs-url";
 import { fetchSchema } from "#load-schema";
 import { createTools } from "#tools";
 import { SERVER_NAME, SERVER_VERSION } from "#version";
+
+/**
+ * Resolve the runtime environment using the shared agent env loader: it merges
+ * `process.env` with the `.env` from the directory Claude Code runs in (cwd) and
+ * the enclosing authentik checkout, plus a `.env` co-located with this server
+ * (highest precedence — see `.env.example`). This is the shared plugin env loader
+ * (`plugins/admin/lib`), so token/URL discovery matches the environment hooks.
+ */
+function resolveEnv(): NodeJS.ProcessEnv {
+    const here = dirname(fileURLToPath(import.meta.url)); // .../code-mode/lib
+
+    return parseEnvironment(resolve(here, "..", ".env"));
+}
 
 /**
  * The agent-facing description for each tool. Kept here, out of the registration
@@ -47,15 +64,16 @@ type RegisterTool = <Args>(
 ) => void;
 
 async function main(): Promise<void> {
-    const config = loadConfig(process.env);
+    const env = resolveEnv();
+    const config = loadConfig(env);
     const spec = await fetchSchema(config);
     const tools = createTools({ spec, config });
 
     // Version-aware docs URLs for THIS instance (env override → derive from
     // version → next.goauthentik.io).
     const version = spec.info?.version;
-    const docsURL = resolveDocsURL(process.env, version);
-    const integrationsURL = resolveIntegrationsURL(process.env);
+    const docsURL = resolveDocsURL(env, version);
+    const integrationsURL = resolveIntegrationsURL(env);
 
     const server = new McpServer({
         name: SERVER_NAME,

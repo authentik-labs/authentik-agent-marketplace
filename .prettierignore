@@ -10,6 +10,10 @@ coverage
 dist
 out
 
+## MCP server vendored output (deps/build artifacts; source .ts is still formatted)
+**/mcp-servers/*/node_modules/**
+**/mcp-servers/*/out/**
+
 ## Environment
 *.env
 

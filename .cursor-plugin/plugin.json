@@ -1,5 +1,5 @@
 {
-    "name": "@goauthentik/agent-marketplace",
+    "name": "@authentik-community/authentik-agent-marketplace",
     "version": "1.2.0",
     "description": "LLM Marketplace for agentic tooling",
     "author": {

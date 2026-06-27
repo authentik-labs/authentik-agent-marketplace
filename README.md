@@ -11,21 +11,21 @@ These skills work with any agent that supports the Agent Skills standard, includ
 Install using the [plugin marketplace](https://code.claude.com/docs/en/discover-plugins#add-from-github):
 
 ```
-/plugin marketplace add goauthentik/agent-marketplace
+/plugin marketplace add authentik-community/authentik-agent-marketplace
 /plugin install ak-admin@authentik-marketplace
 /plugin install ak-dev@authentik-marketplace
 ```
 
 ### Pi
 
-Install from the Pi Marketplace or add manually via **Settings > Rules > Add Rule > Remote Rule (Github)** with `goauthentik/agent-marketplace`.
+Install from the Pi Marketplace or add manually via **Settings > Rules > Add Rule > Remote Rule (Github)** with `authentik-community/authentik-agent-marketplace`.
 
 ### npx skills
 
 Install using the [`npx skills`](https://skills.sh) CLI:
 
 ```
-npx skills add https://github.com/goauthentik/agent-marketplace
+npx skills add https://github.com/authentik-community/authentik-agent-marketplace
 ```
 
 ### Clone / Copy
@@ -96,15 +96,24 @@ Skills are contextual and auto-loaded based on your conversation. When a request
 
 ## MCP servers
 
-Some skills are backed by an MCP server in [`mcp-servers/`](mcp-servers/). These ship Node code and need their dependencies installed before use.
+Some skills are backed by an MCP server, written in TypeScript and **run directly** — `node …/lib/index.ts`, with Node stripping the types (no build step, no bundle).
 
-| Server                                | Backs skill               | Tools                                                              |
-| ------------------------------------- | ------------------------- | ------------------------------------------------------------------ |
-| [`code-mode`](mcp-servers/code-mode/) | `ak-admin` (instance ops) | `search`, `execute`, `validate_blueprint`, `prepare_apply`, `docs` |
+| Server                                              | Backs plugin              | Tools                                                              |
+| --------------------------------------------------- | ------------------------- | ------------------------------------------------------------------ |
+| [`code-mode`](plugins/admin/mcp-servers/code-mode/) | `ak-admin` (instance ops) | `search`, `execute`, `validate_blueprint`, `prepare_apply`, `docs` |
 
-The repo's [`.mcp.json`](.mcp.json) registers them for plugin installs via `${CLAUDE_PLUGIN_ROOT}`. Dependencies (`node_modules`) are gitignored and resolved automatically:
+`ak-dev` inherits `code-mode` through its dependency on `ak-admin`, so the server lives only under `ak-admin`.
 
-- **Plugin install** — the `SessionStart` hook in [`hooks/hooks.json`](hooks/hooks.json) installs each server's runtime deps into the persistent `${CLAUDE_PLUGIN_DATA}` and symlinks them into place. Nothing to run.
-- **Local dev** — the servers are npm workspaces; one `npm install` at the repo root installs everything.
+### How it ships
 
-See each server's README for auth and registration details.
+- `ak-admin` declares the server in [`plugins/admin/.mcp.json`](plugins/admin/.mcp.json) at `${CLAUDE_PLUGIN_ROOT}/mcp-servers/code-mode/lib/index.ts`.
+- Its `node_modules` is **not** committed. A `SessionStart` hook ([`hooks/install-deps.sh`](hooks/install-deps.sh)) installs each server's runtime deps into the persistent `${CLAUDE_PLUGIN_DATA}` (gated on a `package.json` diff, so it's a no-op unless deps changed) and symlinks them next to the server — ESM bare-specifier resolution needs a real `node_modules`, which `NODE_PATH` can't provide. Nothing for the user to run.
+- Local dev: the servers are npm workspaces, so one `npm install` at the repo root installs everything; the hook leaves an existing real `node_modules` untouched.
+
+### Configure the instance (the one per-deployment step)
+
+The server reads `AUTHENTIK_URL` (default `http://localhost:9000`) and `AUTHENTIK_TOKEN` via the shared plugin env loader ([`plugins/admin/lib`](plugins/admin/lib/)): it merges `process.env`, the `.env` in the directory Claude Code runs in (and the enclosing authentik checkout), and a `.env` co-located with the server (`plugins/admin/mcp-servers/code-mode/.env`, git-ignored — see `.env.example`; highest precedence). The token should be the **scoped read-only** identity from [`provision-agent-identity.py`](plugins/admin/mcp-servers/code-mode/scripts/provision-agent-identity.py), never a superuser token:
+
+```bash
+uv run ak shell < .../mcp-servers/code-mode/scripts/provision-agent-identity.py   # prints AUTHENTIK_READ_TOKEN=...
+```

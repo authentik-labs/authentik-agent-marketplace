@@ -1,14 +1,14 @@
 {
-    "name": "@goauthentik/agent-marketplace",
+    "name": "@authentik-community/agent-marketplace",
     "version": "1.2.0",
     "description": "Marketplace for agentic tooling",
-    "homepage": "https://github.com/goauthentik/agent-marketplace#readme",
+    "homepage": "https://github.com/authentik-community/authentik-agent-marketplace#readme",
     "bugs": {
-        "url": "https://github.com/goauthentik/agent-marketplace/issues"
+        "url": "https://github.com/authentik-community/authentik-agent-marketplace/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/goauthentik/agent-marketplace.git"
+        "url": "git+https://github.com/authentik-community/authentik-agent-marketplace.git"
     },
     "license": "MIT",
     "author": "Authentik Security Inc.",
@@ -48,7 +48,7 @@
         }
     },
     "workspaces": [
-        "mcp-servers/*"
+        "plugins/admin/mcp-servers/*"
     ],
     "keywords": [
         "pi-package",

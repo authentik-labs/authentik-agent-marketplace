@@ -1,5 +1,5 @@
 {
-    "name": "@goauthentik/mcp-code-mode",
+    "name": "@authentik-community/mcp-code-mode",
     "version": "0.1.0",
     "private": true,
     "type": "module",

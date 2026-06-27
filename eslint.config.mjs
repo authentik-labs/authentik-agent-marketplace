@@ -16,6 +16,13 @@ import { defineConfig } from "eslint/config";
  * @type {Config[]}
  */
 const eslintConfig = defineConfig(
+    {
+        // Vendored deps / build output of MCP servers (source .ts is still linted).
+        ignores: [
+            "**/mcp-servers/*/node_modules/**",
+            "**/mcp-servers/*/out/**",
+        ],
+    },
     createESLintPackageConfig({
         parserOptions: {
             tsconfigRootDir: import.meta.dirname,

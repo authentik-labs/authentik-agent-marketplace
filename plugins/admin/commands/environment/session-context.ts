@@ -6,11 +6,11 @@
  * when an instance is configured.
  */
 
-import { parseEnvironment } from "./lib/parse.ts";
+import { parseEnvironment } from "#shared/parse.ts";
 import {
     resolveDocsURLFromEnv,
     resolveIntegrationsURL,
-} from "./lib/resolve.ts";
+} from "#shared/resolve.ts";
 
 const env = parseEnvironment();
 const docsURL = resolveDocsURLFromEnv(env);

@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "authentik-code-mode": {
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-servers/code-mode/lib/index.ts"]
+        }
+    }
+}
