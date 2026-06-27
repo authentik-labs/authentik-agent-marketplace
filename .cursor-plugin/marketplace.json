@@ -1,5 +1,6 @@
 {
     "name": "authentik-marketplace",
+    "version": "1.3.0",
     "owner": {
         "name": "Authentik Security Inc.",
         "email": "hello@goauthentik.io",

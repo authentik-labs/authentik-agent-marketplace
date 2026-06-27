@@ -4,6 +4,9 @@
     "private": true,
     "type": "module",
     "description": "ak-admin plugin internals (skills/commands/MCP server share this package scope)",
+    "scripts": {
+        "test": "node --test lib/*.test.ts"
+    },
     "imports": {
         "#shared/*": "./lib/*"
     }
