@@ -7,13 +7,11 @@
  */
 // TODO: Switch this after llms.txt lands.
 // export const DOCS_CURRENT_ORIGIN = "https://docs.goauthentik.io";
-export const DOCS_CURRENT_ORIGIN = "https://main.goauthentik.io";
+export const DOCS_CURRENT_ORIGIN = "https://next.goauthentik.io";
 /**
  * Pre-release / next docs — and the default when no version or override is known.
  */
-// TODO: Switch this after llms.txt lands.
-// export const DOCS_NEXT_ORIGIN = "https://next.goauthentik.io";
-export const DOCS_NEXT_ORIGIN = "https://main.goauthentik.io";
+export const DOCS_NEXT_ORIGIN = "https://next.goauthentik.io";
 /**
  * Integrations docs — unversioned.
  */

@@ -3,7 +3,10 @@
 /**
  * Stable-release docs (current).
  */
-export const DOCS_CURRENT_ORIGIN = "https://docs.goauthentik.io";
+// TODO: Switch this after llms.txt lands.
+// export const DOCS_CURRENT_ORIGIN = "https://docs.goauthentik.io";
+export const DOCS_CURRENT_ORIGIN = "https://next.goauthentik.io";
+
 /**
  * Pre-release / next docs — and the default when no version or override is known.
  */

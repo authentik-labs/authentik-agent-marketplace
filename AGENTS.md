@@ -32,7 +32,7 @@ Each skill is a directory under `plugins/<plugin>/skills/<name>/` containing a `
 
 The `ak-admin` skills are deliberately thin routers. They do not embed authentik's reference material; they point outward, because authentik changes between releases:
 
-- **L1, live docs:** `https://docs.goauthentik.io/llms.txt` (integrations: `https://integrations.goauthentik.io/llms.txt`). Skills tell the agent to follow the `llms.txt` index and fetch the relevant `.md` rather than answer from memory. Learn the _concept_ here first.
+- **L1, live docs:** `https://next.goauthentik.io/llms.txt` (integrations: `https://integrations.goauthentik.io/llms.txt`). Skills tell the agent to follow the `llms.txt` index and fetch the relevant `.md` rather than answer from memory. Learn the _concept_ here first.
 - **L2, the skill** itself: the mental model, the routing, the workflow.
 - **L3, the live instance:** the `authentik-code-mode` MCP server (below) for reading and changing objects via the API.
 
