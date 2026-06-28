@@ -9,9 +9,12 @@ import { z, type ZodRawShape } from "zod";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { parseEnvironment } from "#shared";
+import {
+    parseEnvironment,
+    resolveDocsURL,
+    resolveIntegrationsURL,
+} from "#shared";
 import { loadConfig } from "#config";
-import { resolveDocsURL, resolveIntegrationsURL } from "#docs-url";
 import { fetchSchema } from "#load-schema";
 import { createTools } from "#tools";
 import { SERVER_NAME, SERVER_VERSION } from "#version";
