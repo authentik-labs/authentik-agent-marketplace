@@ -91,6 +91,7 @@ Skills are contextual and auto-loaded based on your conversation. When a request
 | `testing`         | Run just your change, a single test, the e2e suite, or the web tests           |
 | `linting`         | Fix everything before you push, and reproduce a failing CI lint/type check     |
 | `contributing`    | Take a branch to a merge-ready PR: conventions, CI, and the (no-)CLA situation |
+| `release`         | Run a release: branch-off, changelog, release candidates, publishing, pitfalls |
 | `community`       | Send a question to the right venue (Issues / Discussions / Discord / security) |
 | `de-slop`         | Removes AI-slop tells from human-facing text (issues, PRs, docs)               |
 
