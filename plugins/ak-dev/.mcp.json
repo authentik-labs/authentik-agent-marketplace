@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "authentik-dev": {
+            "command": "node",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/mcp-server/main.ts", "serve"]
+        }
+    }
+}

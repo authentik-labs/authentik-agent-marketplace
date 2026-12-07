@@ -1,0 +1,30 @@
+{
+    "name": "@authentik-community/ak-dev-mcp",
+    "version": "2.0.0",
+    "private": true,
+    "type": "module",
+    "description": "Local MCP server, CLI checks, and hooks for contributing to authentik",
+    "scripts": {
+        "test": "node --test 'test/**/*.test.ts'",
+        "typecheck": "tsc --noEmit"
+    },
+    "bin": {
+        "authentik-dev": "./main.ts"
+    },
+    "exports": {
+        ".": "./main.ts"
+    },
+    "imports": {
+        "#*": "./lib/*.ts"
+    },
+    "dependencies": {
+        "@modelcontextprotocol/server": "^2.4.0",
+        "pg": "^8.23.1",
+        "yaml": "^2.9.1",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@modelcontextprotocol/client": "^2.4.0",
+        "@types/pg": "^8.23.1"
+    }
+}

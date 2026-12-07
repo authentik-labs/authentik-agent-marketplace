@@ -1,8 +1,8 @@
 {
     "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
     "name": "authentik-marketplace",
-    "description": "Agent skills for using and contributing to authentik",
-    "version": "1.3.0",
+    "description": "Agent skills and local developer tools for authentik",
+    "version": "2.0.0",
     "owner": {
         "name": "Authentik Security Inc.",
         "url": "https://goauthentik.io"
@@ -12,15 +12,9 @@
     },
     "plugins": [
         {
-            "name": "ak-admin",
-            "source": "./plugins/admin",
-            "description": "Skills for administering authentik instances",
-            "category": "security"
-        },
-        {
             "name": "ak-dev",
-            "source": "./plugins/developer",
-            "description": "Skills for developers contributing to authentik's source code",
+            "source": "./plugins/ak-dev",
+            "description": "Skills, hooks, and local MCP server for contributing to authentik",
             "category": "development"
         }
     ]

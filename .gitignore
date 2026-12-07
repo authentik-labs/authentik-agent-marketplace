@@ -3,12 +3,11 @@ TODO.md
 node_modules/
 out/
 *.tsbuildinfo
+.env
+*.env
 
-# MCP servers run as TypeScript directly; their node_modules is installed at
-# session start by hooks/install-deps.sh (node_modules/ is ignored above).
-
-# Local MCP server config (instance URL + scoped read-only token) — never committed
-plugins/*/mcp-servers/*/.env
+# MCP server runs as TypeScript directly; its node_modules is installed at
+# session start by plugins/ak-dev/hooks/install-deps.sh (node_modules/ is ignored above).
 
 ### Agents ###
 
@@ -31,3 +30,4 @@ CLAUDE.local.md
 .pi
 .deps-stamp
 .superpowers/
+.DS_Store

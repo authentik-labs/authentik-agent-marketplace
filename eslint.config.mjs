@@ -18,10 +18,7 @@ import { defineConfig } from "eslint/config";
 const eslintConfig = defineConfig(
     {
         // Vendored deps / build output of MCP servers (source .ts is still linted).
-        ignores: [
-            "**/mcp-servers/*/node_modules/**",
-            "**/mcp-servers/*/out/**",
-        ],
+        ignores: ["**/mcp-server/node_modules/**", "**/mcp-server/out/**"],
     },
     createESLintPackageConfig({
         parserOptions: {

@@ -1,120 +1,95 @@
-# authentik LLM Marketplace
+# authentik Agent Marketplace
 
-A collection of [Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills) used by authentik idP.
+Agent skills, hooks, and a local MCP server for contributors working on [authentik](https://github.com/goauthentik/authentik).
 
-## Installing
-
-These skills work with any agent that supports the Agent Skills standard, including Claude Code, OpenCode, OpenAI Codex, and Pi.
+## Quick start
 
 ### Claude Code
 
-Install using the [plugin marketplace](https://code.claude.com/docs/en/discover-plugins#add-from-github):
-
-```
+```text
 /plugin marketplace add authentik-community/authentik-agent-marketplace
-/plugin install ak-admin@authentik-marketplace
 /plugin install ak-dev@authentik-marketplace
 ```
 
-### Pi
+Open any `goauthentik/authentik` checkout and start working:
 
-Install from the Pi Marketplace or add manually via **Settings > Rules > Add Rule > Remote Rule (Github)** with `authentik-community/authentik-agent-marketplace`.
+- Skills auto-load when you ask how to set up, run, test, lint, build docs, open a PR, or cut a release.
+- The `SessionStart` hook installs the MCP server's runtime dependencies automatically (cached in `${CLAUDE_PLUGIN_DATA}`) and stays completely silent outside an authentik checkout.
+- The `authentik-dev` MCP server starts automatically—no config file or manual build step needed.
 
-### npx skills
+### OpenAI Codex
 
-Install using the [`npx skills`](https://skills.sh) CLI:
+Clone this repository once, install dependencies (`npm install`), and point Codex at the MCP server in `~/.codex/config.toml` (or in your authentik checkout's `.codex/config.toml`):
 
+```toml
+[mcp_servers.authentik-dev]
+command = "node"
+args = ["/path/to/authentik-agent-marketplace/plugins/ak-dev/mcp-server/main.ts", "serve"]
 ```
-npx skills add https://github.com/authentik-community/authentik-agent-marketplace
-```
 
-### Clone / Copy
+You can also copy or symlink `plugins/ak-dev/skills/*` into `~/.codex/skills/`, or let Codex read skills through the `akdev_skill` MCP tool.
 
-Clone this repo and copy the skill folders from the plugin you want
-(`plugins/admin/skills/` or `plugins/developer/skills/`) into the appropriate
-directory for your agent:
+### Cursor / Pi / `npx skills`
 
-| Agent        | Skill Directory              | Docs                                                                               |
-| ------------ | ---------------------------- | ---------------------------------------------------------------------------------- |
-| Claude Code  | `~/.claude/skills/`          | [docs](https://code.claude.com/docs/en/skills)                                     |
-| Cursor       | `~/.cursor/skills/`          | [docs](https://cursor.com/docs/context/skills)                                     |
-| OpenCode     | `~/.config/opencode/skills/` | [docs](https://opencode.ai/docs/skills/)                                           |
-| OpenAI Codex | `~/.codex/skills/`           | [docs](https://developers.openai.com/codex/skills/)                                |
-| Pi           | `~/.pi/agent/skills/`        | [docs](https://github.com/badlogic/pi-mono/tree/main/packages/coding-agent#skills) |
+- **Cursor:** Add `authentik-community/authentik-agent-marketplace` from `.cursor-plugin/marketplace.json`.
+- **Pi:** Add `authentik-community/authentik-agent-marketplace` via **Settings > Rules > Add Rule > Remote Rule (GitHub)**.
+- **`npx skills`:** `npx skills add https://github.com/authentik-community/authentik-agent-marketplace`
+- **Manual copy:** Copy `plugins/ak-dev/skills/*` into `~/.claude/skills/`, `~/.cursor/skills/`, `~/.codex/skills/`, `~/.config/opencode/skills/`, or `~/.pi/agent/skills/`.
 
-## Commands
+## What's inside `ak-dev`
 
-Commands are user-invocable slash commands that you explicitly call.
+`ak-dev` is a single, self-contained plugin for contributing to `goauthentik/authentik`. It holds **no credentials**, refuses to touch any database that looks like production, and silently no-ops when run outside an authentik checkout.
 
-| Command        | Description                                                           |
-| -------------- | --------------------------------------------------------------------- |
-| `/ak-docs-url` | Print the resolved authentik docs + integrations base URLs (ak-admin) |
+### MCP server (`authentik-dev`)
 
-## Plugins
+Written in TypeScript and run directly under Node 24+ (`node …/mcp-server/main.ts serve`, no build step). See [`plugins/ak-dev/mcp-server/README.md`](plugins/ak-dev/mcp-server/README.md) for the database guard and CLI usage.
 
-The marketplace ships two plugins. Install whichever fits your role.
+| Tool              | Does                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `akdev_status`    | Checks repo detection, branch, missing checkout deps, Node version fit, Postgres/container setup, and DB guard verdict                     |
+| `akdev_generated` | Checks missing Django migrations, `schema.yml`, `blueprints/schema.json`, locales, and API client staleness (same checks as CI `test-gen`) |
+| `akdev_lint`      | Runs the CI lint jobs covering files changed since `origin/main`, using CI's exact commands                                                |
+| `akdev_services`  | Starts or stops `scripts/compose.yml` (`postgresql`, `s3`) without dropping volumes                                                        |
+| `akdev_install`   | Runs `make install` in a fresh checkout with progress updates and nvm Node auto-selection                                                  |
+| `akdev_skill`     | Reads any bundled skill (for clients without native skill loading)                                                                         |
+| `akdev_job`       | Polls a long-running check when the client doesn't send a progress token                                                                   |
 
-| Plugin     | For                                        |
-| ---------- | ------------------------------------------ |
-| `ak-admin` | Administering a running authentik instance |
-| `ak-dev`   | Contributing to authentik's source code    |
+### Skills
 
-## Skills
+| Skill             | Use it to                                                                        |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `dev-environment` | Go from a fresh clone to a running stack you can log into, or reset a broken one |
+| `backend`         | Run the server and worker, and take a model change to a committed migration      |
+| `frontend`        | Run the web UI with live reload, build `web/dist`, and debug stale UI edits      |
+| `docs`            | Preview docs or integration guides and run the checks CI runs                    |
+| `testing`         | Run only the tests near your change, watch an e2e test, or chase a flaky one     |
+| `linting`         | Fix lint before pushing and reproduce any failing CI lint job locally            |
+| `contributing`    | Take a branch to a well-formed PR: title, description, backports, licensing      |
+| `community`       | Route a bug, security report, idea, or question to the right venue               |
+| `release`         | Run a release as release manager: branch-off, changelog, RCs, publish, follow-up |
+| `install`         | Route self-hosting / deployment questions away from contributor `make` targets   |
 
-Skills are contextual and auto-loaded based on your conversation. When a request matches a skill's triggers, the agent loads and applies the relevant skill to provide accurate, up-to-date guidance.
+### Hooks (Claude Code)
 
-### ak-admin
+Defined in [`plugins/ak-dev/hooks/hooks.json`](plugins/ak-dev/hooks/hooks.json). All hooks exit cleanly with no output outside an authentik checkout:
 
-| Skill                | Description                                                                                          |
-| -------------------- | ---------------------------------------------------------------------------------------------------- |
-| `concepts`           | Translate a plain-language goal into the right authentik objects; explains the object model          |
-| `applications`       | Connect a named app to authentik (SSO) end-to-end, and manage the Application object                 |
-| `providers`          | Make an app trust authentik for login: OAuth2/OIDC, SAML, LDAP, RADIUS, proxy, outbound provisioning |
-| `sources`            | Let users log in with Google/Microsoft/GitHub, or sync users in from Active Directory                |
-| `flows-stages`       | Change login/signup/recovery: enrollment, password reset, captcha, MFA placement                     |
-| `authenticators-mfa` | Turn on MFA: TOTP, WebAuthn/passkeys, Duo, SMS, and enforcing a second factor                        |
-| `policies-rbac`      | Control who can use an app or reach a step; policies, bindings, and RBAC                             |
-| `users-directory`    | Add or invite people, build groups, and issue service-account tokens                                 |
-| `outposts`           | Run the proxy/LDAP/RADIUS/RAC outpost and wire forward-auth                                          |
-| `events-monitoring`  | Alert on events (failed logins) and search the audit log                                             |
-| `troubleshooting`    | Diagnose from the symptom: can't log in, token rejected, redirect loop, email, forward-auth 401      |
-| `operations`         | Upgrade, recover a locked-out admin, rotate certs, brand the login page, back up and restore         |
+- **`SessionStart`:** Installs MCP server dependencies into `${CLAUDE_PLUGIN_DATA}` when `package.json` changes, then injects a concise summary of available skills, missing checkout deps, and Node mismatches.
+- **`PostToolUse` (`Write|Edit`):** Runs fast single-file `ruff`/`black` or `oxlint` checks on edited files and reminds the agent when a schema/model file changed.
+- **`Stop`:** Blocks once per session if model/serializer/view/API files changed without a matching `akdev_generated` run against the current tree.
 
-### ak-dev
+## Why only `ak-dev`?
 
-| Skill             | Description                                                                    |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `dev-environment` | From a fresh clone to a running stack you can log into, or reset a broken one  |
-| `backend`         | Run the backend + worker, and take a model change to a committed migration     |
-| `frontend`        | Run the web UI with hot reload against your local backend, and build it        |
-| `docs`            | Preview a docs change with live reload, and build/check it before a PR         |
-| `testing`         | Run just your change, a single test, the e2e suite, or the web tests           |
-| `linting`         | Fix everything before you push, and reproduce a failing CI lint/type check     |
-| `contributing`    | Take a branch to a merge-ready PR: conventions, CI, and the (no-)CLA situation |
-| `release`         | Run a release: branch-off, changelog, release candidates, publishing, pitfalls |
-| `community`       | Send a question to the right venue (Issues / Discussions / Discord / security) |
-| `de-slop`         | Removes AI-slop tells from human-facing text (issues, PRs, docs)               |
+Operator tooling (talking to a live authentik instance with `AUTHENTIK_URL` and `AUTHENTIK_TOKEN`) and contributor tooling (working inside a local git checkout where `AUTHENTIK_TOKEN` is explicitly forbidden by the database guard) have opposite security models. Keeping `ak-dev` self-contained avoids cross-plugin dependency issues; any future `ak-admin` plugin will ship as a completely independent sibling.
 
-## MCP servers
+## Long-term plan
 
-Some skills are backed by an MCP server, written in TypeScript and **run directly** — `node …/lib/index.ts`, with Node stripping the types (no build step, no bundle).
+See [`docs/upstreaming-plan.md`](docs/upstreaming-plan.md) for the gated, piece-by-piece plan to move proven pieces (human CLI checks, CI drift tests, and contributor skills) into `goauthentik/authentik` once the team validates them here.
 
-| Server                                              | Backs plugin              | Tools                                                              |
-| --------------------------------------------------- | ------------------------- | ------------------------------------------------------------------ |
-| [`code-mode`](plugins/admin/mcp-servers/code-mode/) | `ak-admin` (instance ops) | `search`, `execute`, `validate_blueprint`, `prepare_apply`, `docs` |
-
-`ak-dev` inherits `code-mode` through its dependency on `ak-admin`, so the server lives only under `ak-admin`.
-
-### How it ships
-
-- `ak-admin` declares the server in [`plugins/admin/.mcp.json`](plugins/admin/.mcp.json) at `${CLAUDE_PLUGIN_ROOT}/mcp-servers/code-mode/lib/index.ts`.
-- Its `node_modules` is **not** committed. A `SessionStart` hook ([`hooks/install-deps.sh`](hooks/install-deps.sh)) installs each server's runtime deps into the persistent `${CLAUDE_PLUGIN_DATA}` (gated on a `package.json` diff, so it's a no-op unless deps changed) and symlinks them next to the server — ESM bare-specifier resolution needs a real `node_modules`, which `NODE_PATH` can't provide. Nothing for the user to run.
-- Local dev: the servers are npm workspaces, so one `npm install` at the repo root installs everything; the hook leaves an existing real `node_modules` untouched.
-
-### Configure the instance (the one per-deployment step)
-
-The server reads `AUTHENTIK_URL` (default `http://localhost:9000`) and `AUTHENTIK_TOKEN` via the shared plugin env loader ([`plugins/admin/lib`](plugins/admin/lib/)): it merges `process.env`, the `.env` in the directory Claude Code runs in (and the enclosing authentik checkout), and a `.env` co-located with the server (`plugins/admin/mcp-servers/code-mode/.env`, git-ignored — see `.env.example`; highest precedence). The token should be the **scoped read-only** identity from [`provision-agent-identity.py`](plugins/admin/mcp-servers/code-mode/scripts/provision-agent-identity.py), never a superuser token:
+## Development
 
 ```bash
-uv run ak shell < .../mcp-servers/code-mode/scripts/provision-agent-identity.py   # prints AUTHENTIK_READ_TOKEN=...
+npm install        # install root lint/typecheck tools and the mcp-server workspace
+npm run lint       # prettier --check + eslint
+npm run typecheck  # tsc --noEmit across workspaces
+npm test           # node --test across workspaces
 ```
