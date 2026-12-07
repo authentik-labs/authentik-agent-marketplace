@@ -25,6 +25,7 @@ export interface Config {
     pgPort: ConfigValue;
     pgName: ConfigValue;
     pgUser: ConfigValue;
+    webBaseUrl?: ConfigValue;
     files: string[];
     allowedDatabases: AllowEntry[];
     /** Never included in any output. */
@@ -138,6 +139,7 @@ export async function loadConfig(root: string): Promise<Config> {
         pgPort: resolved("postgresql.port", 5432),
         pgName: resolved("postgresql.name", "authentik"),
         pgUser: resolved("postgresql.user", "authentik"),
+        webBaseUrl: resolved("web.base_url", "http://localhost:9000"),
         files: files.map(display),
         allowedDatabases: Array.isArray(allowed)
             ? allowed.filter((a): a is AllowEntry => Boolean(a) && typeof a === "object")

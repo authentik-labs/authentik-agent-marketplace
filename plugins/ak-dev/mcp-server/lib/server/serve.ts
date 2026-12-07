@@ -7,6 +7,7 @@ import { INSTRUCTIONS } from "#server/constants";
 import { registerInstall } from "#server/install";
 import { registerServices } from "#server/services";
 import { registerSkills } from "#server/skills";
+import { registerStack } from "#server/stack";
 import { registerStatus } from "#server/status";
 
 import { McpServer } from "@modelcontextprotocol/server";
@@ -26,6 +27,7 @@ export async function build(): Promise<McpServer> {
     registerLint(server);
     registerGenerated(server);
     registerServices(server);
+    registerStack(server);
     registerInstall(server);
 
     return server;

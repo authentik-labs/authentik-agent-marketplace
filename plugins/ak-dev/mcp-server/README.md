@@ -27,11 +27,12 @@ Run from inside an authentik checkout (or with `AUTHENTIK_REPO=/path/to/authenti
 node /path/to/plugins/ak-dev/mcp-server/main.ts status [--json]
 node /path/to/plugins/ak-dev/mcp-server/main.ts check-gen [--json] [--regenerate schema] [--base origin/main]
 node /path/to/plugins/ak-dev/mcp-server/main.ts lint-changed [--json] [--fix] [--base origin/main] [paths...]
+node /path/to/plugins/ak-dev/mcp-server/main.ts stack <up|down|status|logs> [--json] [--watch] [--skip-web] [--containers]
 ```
 
 ## Database guard
 
-`akdev_generated` runs Django management commands against the checkout's configured database, so it evaluates the guard on every call (no server restart needed after starting Postgres with `akdev_services`):
+`akdev_generated` and `akdev_stack` (`up`) verify the database guard on every call before touching the database (no server restart needed after starting Postgres with `akdev_services`):
 
 1. `debug` is `true` (resolved via `python -m authentik.lib.config`).
 2. Connection is local (loopback, Unix socket, or local container), or the host is listed in `dev_mcp.allowed_databases`.

@@ -42,6 +42,10 @@ Commands run from the repo root.
 
 ### 1. Run the UI with live reload
 
+- **[mcp]** If you want containers, `web-watch`, and the backend started together, ask the
+  person and call `akdev_stack` (`action: "up"`). Use `akdev_stack` (`action: "logs"`,
+  `service: "web"`) to inspect watcher build output.
+
 1. **[shell]** Dependencies, once and after lockfile changes: `make node-install web-install`.
    `node-install` runs `scripts/node/lint-runtime.ts` first and stops if your Node or pnpm
    version doesn't match `package.json` (`engines` and `packageManager`).

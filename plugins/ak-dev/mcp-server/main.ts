@@ -6,6 +6,7 @@
  *   main.ts status [--json]             Show environment discovery and the database guard.
  *   main.ts check-gen [--json] [--regenerate schema] [--base <ref>]
  *   main.ts lint-changed [--json] [--fix] [--base <ref>] [paths...]
+ *   main.ts stack <up|down|status|logs> [--json] [--watch] [--skip-web] [--containers]
  *   main.ts hook <session-start|post-edit|stop>
  *   Exit codes:
  *   0  Passed
@@ -22,8 +23,11 @@ import type { Result } from "#results/result";
 import { save } from "#results/store";
 
 const HOOK_NAMES = ["session-start", "post-edit", "stop"] as const;
+const STACK_ACTIONS = ["up", "down", "status", "logs"] as const;
 
 type HookName = (typeof HOOK_NAMES)[number];
+
+type StackActionName = (typeof STACK_ACTIONS)[number];
 
 function print(result: Result, json: boolean): number {
     console.log(json ? JSON.stringify(result, null, 2) : result.toText());
@@ -168,6 +172,31 @@ async function lintChanged(paths: string[], base: string, fix: boolean, json: bo
     return print(result, json);
 }
 
+async function stackCommand(
+    action: StackActionName,
+    json: boolean,
+    options: { watch: boolean; skipWeb: boolean; containers: boolean },
+): Promise<number> {
+    const root = requireRepo();
+
+    if (!root) {
+        return 2;
+    }
+
+    const { stackDown, stackLogs, stackStatus, stackUp } = await import("#environment/stack");
+
+    const result =
+        action === "up"
+            ? await stackUp(root, { watchBackend: options.watch, skipWeb: options.skipWeb })
+            : action === "down"
+              ? await stackDown(root, { includeContainers: options.containers })
+              : action === "logs"
+                ? stackLogs(root)
+                : await stackStatus(root);
+
+    return print(result, json);
+}
+
 async function serve(): Promise<number> {
     const server = await import("#server/serve").catch(delegateImportError);
 
@@ -189,10 +218,13 @@ async function main(argv: string[]): Promise<number> {
         args: argv,
         allowPositionals: true,
         options: {
-            json: { type: "boolean", default: false },
-            fix: { type: "boolean", default: false },
-            regenerate: { type: "string", default: "none" },
-            base: { type: "string", default: DEFAULT_BASE },
+            "json": { type: "boolean", default: false },
+            "fix": { type: "boolean", default: false },
+            "watch": { type: "boolean", default: false },
+            "skip-web": { type: "boolean", default: false },
+            "containers": { type: "boolean", default: false },
+            "regenerate": { type: "string", default: "none" },
+            "base": { type: "string", default: DEFAULT_BASE },
         },
     });
 
@@ -212,6 +244,22 @@ async function main(argv: string[]): Promise<number> {
         case "lint-changed":
             return lintChanged(rest, values.base, values.fix, values.json);
 
+        case "stack": {
+            const action = rest[0] as StackActionName;
+
+            if (!STACK_ACTIONS.includes(action)) {
+                console.error(`Unknown stack action. Expected one of: ${STACK_ACTIONS.join(", ")}`);
+
+                return 2;
+            }
+
+            return stackCommand(action, values.json, {
+                watch: values.watch,
+                skipWeb: values["skip-web"],
+                containers: values.containers,
+            });
+        }
+
         case "hook": {
             const name = rest[0] as HookName;
 
@@ -226,7 +274,9 @@ async function main(argv: string[]): Promise<number> {
             return runHook(name);
         }
         default:
-            console.error("Usage: main.ts <serve|status|check-gen|lint-changed|hook> [options]");
+            console.error(
+                "Usage: main.ts <serve|status|check-gen|lint-changed|stack|hook> [options]",
+            );
 
             return 2;
     }

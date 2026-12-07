@@ -46,6 +46,11 @@ moving on. Run from the repo root.
 
 ### 1. Run the server and worker
 
+- **[mcp]** To bring up the full local runtime stack (Postgres + S3 containers, `web-watch`,
+  and `ak allinone`), ask the person and call `akdev_stack` (`action: "up"`, optionally
+  `watchBackend: true` or `skipWeb: true`). Use `action: "status"`, `"logs"`, or `"down"` to
+  inspect or stop it.
+
 1. **[shell]** `make run` runs `uv run ak allinone`: server and worker in one process tree,
    at http://localhost:9000.
 2. **[shell]** For restart-on-save, install [watchexec](https://github.com/watchexec/watchexec)

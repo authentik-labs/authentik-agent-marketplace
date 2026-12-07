@@ -16,7 +16,9 @@ database guard verdict.
 - If checkout dependencies are missing on a fresh clone, ask the person and call akdev_install.
 - If Postgres isn't running, ask the person and call akdev_services with action 'up'. You can \
 call akdev_generated immediately afterward without restarting the server.
-- akdev_generated, akdev_lint, akdev_services, and akdev_install stream progress when supported \
-or return a jobId to poll with akdev_job.
+- To start, stop, inspect, or read logs for the full local stack (containers + web-watch + \
+ak allinone), ask the person and call akdev_stack.
+- akdev_generated, akdev_lint, akdev_services, akdev_stack, and akdev_install stream progress \
+when supported or return a jobId to poll with akdev_job.
 - A result's \`unknown\` list means the tool couldn't tell. Never report those items as passing.
 `;

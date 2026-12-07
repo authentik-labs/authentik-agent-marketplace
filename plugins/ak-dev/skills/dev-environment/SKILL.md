@@ -66,6 +66,9 @@ Run every `make` target from the repo root.
    without it, even if you only work on the backend.
 8. **[shell]** `make run` (server and worker via `uv run ak allinone`). The first boot
    applies the bootstrap blueprints and drains the initial task queue, so give it a minute.
+   Once setup is done, you can also start or stop the full runtime stack (containers +
+   `web-watch` + `ak allinone`) via the `akdev_stack` MCP tool (`action: "up"` / `"down"` /
+   `"status"` / `"logs"`).
 9. **[verify]** Open http://localhost:9000 and follow the prompts to set a password for
    `akadmin`.
 

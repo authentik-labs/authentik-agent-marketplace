@@ -50,6 +50,7 @@ Written in TypeScript and run directly under Node 24+ (`node …/mcp-server/main
 | `akdev_generated` | Checks missing Django migrations, `schema.yml`, `blueprints/schema.json`, locales, and API client staleness (same checks as CI `test-gen`) |
 | `akdev_lint`      | Runs the CI lint jobs covering files changed since `origin/main`, using CI's exact commands                                                |
 | `akdev_services`  | Starts or stops `scripts/compose.yml` (`postgresql`, `s3`) without dropping volumes                                                        |
+| `akdev_stack`     | Starts, stops, checks, or tails logs for the full runtime stack (containers + `web-watch` + `ak allinone`, waiting for `/-/health/ready/`) |
 | `akdev_install`   | Runs `make install` in a fresh checkout with progress updates and nvm Node auto-selection                                                  |
 | `akdev_skill`     | Reads any bundled skill (for clients without native skill loading)                                                                         |
 | `akdev_job`       | Polls a long-running check when the client doesn't send a progress token                                                                   |
