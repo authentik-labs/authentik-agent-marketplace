@@ -23,10 +23,7 @@ await client.connect(
 
 type Payload = Record<string, unknown>;
 
-async function call(
-    name: string,
-    args: Record<string, unknown> = {},
-): Promise<Payload> {
+async function call(name: string, args: Record<string, unknown> = {}): Promise<Payload> {
     const result = await client.callTool({ name, arguments: args });
 
     return (result.structuredContent ?? {}) as Payload;
@@ -41,17 +38,15 @@ console.log(
 const { tools } = await client.listTools();
 
 for (const tool of tools) {
-    console.log(
-        `  tool ${tool.name} readOnly=${tool.annotations?.readOnlyHint}`,
-    );
+    console.log(`  tool ${tool.name} readOnly=${tool.annotations?.readOnlyHint}`);
 }
 
 const status = await call("akdev_status");
-console.log(
-    `inAuthentikRepo: ${status.inAuthentikRepo}; repo: ${status.repo ?? "none"}`,
-);
+
+console.log(`inAuthentikRepo: ${status.inAuthentikRepo}; repo: ${status.repo ?? "none"}`);
 
 const skill = await call("akdev_skill", { name: "testing" });
+
 console.log(`skill 'testing': ${String(skill.content ?? "").length} chars`);
 console.log(
     `traversal refused: ${"error" in (await call("akdev_skill", { name: "../../AGENTS" }))}`,
@@ -72,9 +67,8 @@ if (status.inAuthentikRepo) {
     );
 
     const lintJob = (lint.structuredContent ?? {}) as Payload;
-    console.log(
-        `akdev_lint: ${lintJob.state} with ${updates} progress update(s)`,
-    );
+
+    console.log(`akdev_lint: ${lintJob.state} with ${updates} progress update(s)`);
 }
 
 await client.close();

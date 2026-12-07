@@ -53,6 +53,6 @@ Allowlist changes between runs are hashed in `.git/akdev/` and surfaced back in 
 ## Tests
 
 ```bash
-npm test                                                       # unit tests (node:test)
-AUTHENTIK_REPO=../authentik node plugins/ak-dev/mcp-server/test/smoke.ts  # live stdio MCP smoke test
+pnpm test                                                                # unit tests (node:test)
+AUTHENTIK_REPO=../authentik node plugins/ak-dev/mcp-server/test/smoke.ts # live stdio MCP smoke test
 ```

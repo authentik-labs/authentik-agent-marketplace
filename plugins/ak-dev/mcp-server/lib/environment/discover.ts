@@ -27,43 +27,29 @@ export interface Environment {
  * How to install each language server `discover()` looks for.
  */
 export const LANGUAGE_SERVER_COMMANDS: Record<string, string> = {
-    "typescript-language-server":
-        "npm install -g typescript-language-server typescript",
+    "typescript-language-server": "npm install -g typescript-language-server typescript",
     "rust-analyzer": "rustup component add rust-analyzer",
 };
 
 export async function discover(root: string): Promise<Environment> {
     const config = await loadConfig(root);
 
-    const [
-        runtime,
-        postgres,
-        psql,
-        createdb,
-        dropdb,
-        uv,
-        node,
-        pnpm,
-        cargo,
-        go,
-        make,
-        tsls,
-        ra,
-    ] = await Promise.all([
-        containerRuntime(),
-        classifyPostgres(config),
-        version("psql", ["--version"], root),
-        version("createdb", ["--version"], root),
-        version("dropdb", ["--version"], root),
-        version("uv", ["--version"], root),
-        version("node", ["--version"], root),
-        version("pnpm", ["--version"], root),
-        version("cargo", ["--version"], root),
-        version("go", ["version"], root),
-        version("make", ["--version"], root),
-        version("typescript-language-server", ["--version"], root),
-        version("rust-analyzer", ["--version"], root),
-    ]);
+    const [runtime, postgres, psql, createdb, dropdb, uv, node, pnpm, cargo, go, make, tsls, ra] =
+        await Promise.all([
+            containerRuntime(),
+            classifyPostgres(config),
+            version("psql", ["--version"], root),
+            version("createdb", ["--version"], root),
+            version("dropdb", ["--version"], root),
+            version("uv", ["--version"], root),
+            version("node", ["--version"], root),
+            version("pnpm", ["--version"], root),
+            version("cargo", ["--version"], root),
+            version("go", ["version"], root),
+            version("make", ["--version"], root),
+            version("typescript-language-server", ["--version"], root),
+            version("rust-analyzer", ["--version"], root),
+        ]);
 
     return {
         root,

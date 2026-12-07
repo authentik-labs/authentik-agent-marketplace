@@ -64,8 +64,8 @@ export class Result implements ResultData {
         this.headline = headline;
 
         const parts = [`${headline.replace(/\.$/, "")}.`];
-        const list = (items: Item[]) =>
-            items.map((i) => `${i.what} (${i.reason})`).join("; ");
+
+        const list = (items: Item[]) => items.map((i) => `${i.what} (${i.reason})`).join("; ");
 
         if (this.skipped.length) {
             parts.push(`Skipped: ${list(this.skipped)}.`);
@@ -98,9 +98,7 @@ export class Result implements ResultData {
      * A human summary for terminals and clients without structured output.
      */
     public toText(): string {
-        const lines = [
-            `${this.ok ? "OK" : "FAIL"} [${this.tool}] ${this.summary}`,
-        ];
+        const lines = [`${this.ok ? "OK" : "FAIL"} [${this.tool}] ${this.summary}`];
 
         for (const i of this.skipped) {
             lines.push(`  skipped: ${i.what}: ${i.reason}`);

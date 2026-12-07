@@ -6,11 +6,7 @@ import { BlockList, isIPv6 } from "node:net";
 
 import type { Environment } from "#environment/discover";
 import { type Check, allowEntry } from "#guard/checks";
-import {
-    isDevTestLicense,
-    readLicensingRoot,
-    verifyLicense,
-} from "#guard/license";
+import { isDevTestLicense, readLicensingRoot, verifyLicense } from "#guard/license";
 import { delegateImportError, formatPackageMissingMessage } from "#optional";
 
 import type { Client } from "pg";
@@ -65,8 +61,7 @@ const SIGNAL_SQL = {
         `AND NOT attributes @> '{"${E2E_ATTRIBUTE}": true}'::jsonb`,
 } as const;
 
-const isUndefinedTable = (error: unknown) =>
-    (error as { code?: string }).code === "42P01";
+const isUndefinedTable = (error: unknown) => (error as { code?: string }).code === "42P01";
 
 async function count(client: Client, sql: string): Promise<number | null> {
     try {
@@ -84,9 +79,7 @@ async function count(client: Client, sql: string): Promise<number | null> {
 
 async function externalLoginAddresses(client: Client): Promise<number | null> {
     try {
-        const res = await client.query<{ address: string }>(
-            LOGIN_ADDRESSES_SQL,
-        );
+        const res = await client.query<{ address: string }>(LOGIN_ADDRESSES_SQL);
 
         return res.rows.filter((row) => isPublicAddress(row.address)).length;
     } catch (error) {
@@ -189,6 +182,7 @@ export async function databaseChecks(env: Environment): Promise<Check[]> {
 
     try {
         const keys = await licenseKeys(client);
+
         const license = keys?.length
             ? licenseSignal(keys, readLicensingRoot(env.root))
             : { tripped: false, detail: "no enterprise license installed" };
@@ -196,11 +190,7 @@ export async function databaseChecks(env: Environment): Promise<Check[]> {
         const users = await count(client, SIGNAL_SQL.users);
         const logins = await externalLoginAddresses(client);
 
-        const signal = (
-            name: string,
-            tripped: boolean,
-            detail: string,
-        ): Check =>
+        const signal = (name: string, tripped: boolean, detail: string): Check =>
             tripped && ignored.has(name)
                 ? {
                       name: `signal_${name}`,

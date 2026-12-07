@@ -7,10 +7,7 @@ import * as jobs from "#results/jobs";
 import type { Progress } from "#results/progress";
 import { Result } from "#results/result";
 
-import type {
-    ServerContext,
-    ToolAnnotations,
-} from "@modelcontextprotocol/server";
+import type { ServerContext, ToolAnnotations } from "@modelcontextprotocol/server";
 
 export const READ_ONLY: ToolAnnotations = {
     readOnlyHint: true,
@@ -28,10 +25,7 @@ export const WRITES_TREE: ToolAnnotations = {
  * A tool result with the same data as text and as structured content.
  */
 export function reply(data: object, isError = false) {
-    const structured = JSON.parse(JSON.stringify(data)) as Record<
-        string,
-        unknown
-    >;
+    const structured = JSON.parse(JSON.stringify(data)) as Record<string, unknown>;
 
     return {
         content: [
@@ -48,9 +42,7 @@ export function reply(data: object, isError = false) {
 /**
  * Resolve the target authentik checkout, or return a clear tool error response.
  */
-export function requireRepoReply():
-    | { root: string }
-    | { error: ReturnType<typeof reply> } {
+export function requireRepoReply(): { root: string } | { error: ReturnType<typeof reply> } {
     const root = findAuthentikRepo();
 
     if (!root) {
@@ -72,11 +64,7 @@ export function requireRepoReply():
 /**
  * Build a clean failed Result when a tool is refused before running (e.g., DB guard failure).
  */
-export function refusedResult(
-    tool: string,
-    headline: string,
-    data: Record<string, unknown>,
-) {
+export function refusedResult(tool: string, headline: string, data: Record<string, unknown>) {
     const result = new Result(tool);
     result.fail();
     result.data = data;
@@ -117,9 +105,7 @@ export async function runJob(
             message,
         };
 
-        ctx.mcpReq
-            .notify({ method: "notifications/progress", params })
-            .catch(() => {});
+        ctx.mcpReq.notify({ method: "notifications/progress", params }).catch(() => {});
     };
 
     const job = jobs.start(tool, storeAs, () => fn(progress));

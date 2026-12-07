@@ -12,11 +12,7 @@ export const UV_RUN = ["uv", "run", "--frozen", "--no-sync"] as const;
 /**
  * Run Python in the target checkout's environment, from `root`.
  */
-export function python(
-    root: string,
-    args: string[],
-    options: RunOptions = {},
-): Promise<RunResult> {
+export function python(root: string, args: string[], options: RunOptions = {}): Promise<RunResult> {
     const [uv, ...uvArgs] = UV_RUN;
 
     return run(uv, [...uvArgs, "python", ...args], {

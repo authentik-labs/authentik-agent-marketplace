@@ -53,15 +53,10 @@ function at(tree: unknown, path: string): unknown {
  */
 export function configFiles(root: string): string[] {
     const env = process.env.AUTHENTIK_ENV ?? "local";
-    const files = [
-        join(root, "authentik/lib/default.yml"),
-        "/etc/authentik/config.yml",
-    ];
-    files.push(
-        ...[".yml", ".env.yml", ".yaml", ".env.yaml"].map((ext) =>
-            join(root, env + ext),
-        ),
-    );
+
+    const files = [join(root, "authentik/lib/default.yml"), "/etc/authentik/config.yml"];
+
+    files.push(...[".yml", ".env.yml", ".yaml", ".env.yaml"].map((ext) => join(root, env + ext)));
 
     try {
         for (const f of readdirSync("/etc/authentik/config.d")) {
@@ -76,19 +71,14 @@ export function configFiles(root: string): string[] {
     return files.filter((f) => existsSync(f));
 }
 
-async function readFiles(
-    files: string[],
-): Promise<(readonly [string, Tree])[]> {
+async function readFiles(files: string[]): Promise<(readonly [string, Tree])[]> {
     const yaml = await import("yaml").catch(delegateImportError);
 
     return files.map((file) => {
         try {
             const data: unknown = yaml?.parse(readFileSync(file, "utf8"));
 
-            return [
-                file,
-                data && typeof data === "object" ? (data as Tree) : {},
-            ] as const;
+            return [file, data && typeof data === "object" ? (data as Tree) : {}] as const;
         } catch {
             return [file, {}] as const;
         }
@@ -101,9 +91,11 @@ async function readFiles(
  */
 export async function loadConfig(root: string): Promise<Config> {
     const files = configFiles(root);
+
     const result = await python(root, ["-m", "authentik.lib.config"], {
         timeoutMs: 60_000,
     });
+
     let tree: Tree = {};
     let error: string | null = null;
 
@@ -148,9 +140,7 @@ export async function loadConfig(root: string): Promise<Config> {
         pgUser: resolved("postgresql.user", "authentik"),
         files: files.map(display),
         allowedDatabases: Array.isArray(allowed)
-            ? allowed.filter(
-                  (a): a is AllowEntry => Boolean(a) && typeof a === "object",
-              )
+            ? allowed.filter((a): a is AllowEntry => Boolean(a) && typeof a === "object")
             : [],
         password: String(at(tree, "postgresql.password") ?? ""),
         error,

@@ -53,17 +53,11 @@ export function changedFiles(root: string, base = DEFAULT_BASE): string[] {
     const files = new Set<string>();
     const mb = mergeBase(root, base);
 
-    for (const f of git(root, ["diff", "--name-only", mb ?? "HEAD"]).split(
-        "\n",
-    )) {
+    for (const f of git(root, ["diff", "--name-only", mb ?? "HEAD"]).split("\n")) {
         files.add(f);
     }
 
-    for (const f of git(root, [
-        "ls-files",
-        "--others",
-        "--exclude-standard",
-    ]).split("\n")) {
+    for (const f of git(root, ["ls-files", "--others", "--exclude-standard"]).split("\n")) {
         files.add(f);
     }
 
@@ -72,29 +66,17 @@ export function changedFiles(root: string, base = DEFAULT_BASE): string[] {
     return [...files].sort();
 }
 
-export function changedSinceBase(
-    root: string,
-    path: string,
-    base = DEFAULT_BASE,
-): boolean {
+export function changedSinceBase(root: string, path: string, base = DEFAULT_BASE): boolean {
     const prefix = `${path.replace(/\/$/, "")}/`;
 
-    return changedFiles(root, base).some(
-        (f) => f === path || f.startsWith(prefix),
-    );
+    return changedFiles(root, base).some((f) => f === path || f.startsWith(prefix));
 }
 
 /**
  * HEAD and metadata for dirty files, used to detect changes without hashing the full tree.
  */
 export function fingerprint(root: string, ...paths: string[]): string {
-    const status = git(root, [
-        "status",
-        "--porcelain",
-        "--untracked-files=all",
-        "--",
-        ...paths,
-    ]);
+    const status = git(root, ["status", "--porcelain", "--untracked-files=all", "--", ...paths]);
 
     const hash = createHash("sha256")
         .update(git(root, ["rev-parse", "HEAD"]))

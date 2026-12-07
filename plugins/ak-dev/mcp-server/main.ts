@@ -1,18 +1,16 @@
 #!/usr/bin/env node
 /**
  * @file authentik-dev: local MCP server, CLI checks, and hooks for authentik contributors.
- *
  *   Usage:
- *     main.ts serve                       Run the MCP server over stdio.
- *     main.ts status [--json]             Show environment discovery and the database guard.
- *     main.ts check-gen [--json] [--regenerate schema] [--base <ref>]
- *     main.ts lint-changed [--json] [--fix] [--base <ref>] [paths...]
- *     main.ts hook <session-start|post-edit|stop>
- *
+ *   main.ts serve                       Run the MCP server over stdio.
+ *   main.ts status [--json]             Show environment discovery and the database guard.
+ *   main.ts check-gen [--json] [--regenerate schema] [--base <ref>]
+ *   main.ts lint-changed [--json] [--fix] [--base <ref>] [paths...]
+ *   main.ts hook <session-start|post-edit|stop>
  *   Exit codes:
- *     0  Passed
- *     1  A check failed, or couldn't tell
- *     2  Not an authentik checkout, DB guard refused, or bad usage
+ *   0  Passed
+ *   1  A check failed, or couldn't tell
+ *   2  Not an authentik checkout, DB guard refused, or bad usage
  */
 
 import { parseArgs } from "node:util";
@@ -52,8 +50,8 @@ async function status(json: boolean): Promise<number> {
         return 2;
     }
 
-    const { LANGUAGE_SERVER_COMMANDS, publicEnvironment } =
-        await import("#environment/discover");
+    const { LANGUAGE_SERVER_COMMANDS, publicEnvironment } = await import("#environment/discover");
+
     const { checkoutMissingDeps } = await import("#environment/install");
     const { chooseNode, describeNode } = await import("#environment/node");
     const { inspect, suggestedAllowlist } = await import("#guard/verdict");
@@ -86,25 +84,19 @@ async function status(json: boolean): Promise<number> {
     console.log(describeNode(node));
 
     if (missingDependencies.length) {
-        console.log(
-            `Missing checkout dependencies: ${missingDependencies.join(", ")}`,
-        );
+        console.log(`Missing checkout dependencies: ${missingDependencies.join(", ")}`);
     }
 
     if (env) {
         const { postgres, runtime, config } = env;
 
         console.log(`Postgres: ${postgres.kind} (${postgres.detail})`);
-        console.log(
-            `Containers: ${runtime.kind}, compose: ${runtime.compose ?? "none"}`,
-        );
+        console.log(`Containers: ${runtime.kind}, compose: ${runtime.compose ?? "none"}`);
         console.log(`Config files: ${config.files.join(", ") || "none"}`);
     }
 
     for (const check of verdict.checks) {
-        console.log(
-            `  ${check.ok ? "ok  " : "FAIL"} ${check.name}: ${check.detail}`,
-        );
+        console.log(`  ${check.ok ? "ok  " : "FAIL"} ${check.name}: ${check.detail}`);
 
         if (!check.ok && check.fix) {
             console.log(`       ${check.fix}`);
@@ -115,36 +107,26 @@ async function status(json: boolean): Promise<number> {
         console.log("Note: the database allowlist changed since the last run.");
     }
 
-    const absent = Object.entries(env?.languageServers ?? {}).filter(
-        ([, v]) => v === null,
-    );
+    const absent = Object.entries(env?.languageServers ?? {}).filter(([, v]) => v === null);
 
     if (absent.length) {
         console.log("\nOptional, for editors and Claude Code's LSP plugins:");
 
         for (const [name] of absent) {
-            console.log(
-                `  ${name} isn't installed: ${LANGUAGE_SERVER_COMMANDS[name]}`,
-            );
+            console.log(`  ${name} isn't installed: ${LANGUAGE_SERVER_COMMANDS[name]}`);
         }
     }
 
     const snippet = env && suggestedAllowlist(env, verdict);
 
     if (snippet) {
-        console.log(
-            `\nIf this is your dev database, add this to local.env.yml:\n\n${snippet}`,
-        );
+        console.log(`\nIf this is your dev database, add this to local.env.yml:\n\n${snippet}`);
     }
 
     return verdict.ok ? 0 : 1;
 }
 
-async function checkGen(
-    json: boolean,
-    regenerate: "none" | "schema",
-    base: string,
-) {
+async function checkGen(json: boolean, regenerate: "none" | "schema", base: string) {
     const root = requireRepo();
 
     if (!root) {
@@ -172,12 +154,7 @@ async function checkGen(
     return print(result, json);
 }
 
-async function lintChanged(
-    paths: string[],
-    base: string,
-    fix: boolean,
-    json: boolean,
-) {
+async function lintChanged(paths: string[], base: string, fix: boolean, json: boolean) {
     const root = requireRepo();
 
     if (!root) {
@@ -239,9 +216,7 @@ async function main(argv: string[]): Promise<number> {
             const name = rest[0] as HookName;
 
             if (!HOOK_NAMES.includes(name)) {
-                console.error(
-                    `Unknown hook. Expected one of: ${HOOK_NAMES.join(", ")}`,
-                );
+                console.error(`Unknown hook. Expected one of: ${HOOK_NAMES.join(", ")}`);
 
                 return 2;
             }
@@ -251,9 +226,7 @@ async function main(argv: string[]): Promise<number> {
             return runHook(name);
         }
         default:
-            console.error(
-                "Usage: main.ts <serve|status|check-gen|lint-changed|hook> [options]",
-            );
+            console.error("Usage: main.ts <serve|status|check-gen|lint-changed|hook> [options]");
 
             return 2;
     }

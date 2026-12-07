@@ -50,11 +50,11 @@ plugins/ak-dev/
 Run from the repo root:
 
 ```bash
-npm install        # install root tools + plugins/ak-dev/mcp-server workspace
-npm run lint       # prettier --check + eslint
-npm run lint:fix   # prettier --write + eslint --fix
-npm run typecheck  # tsc --noEmit
-npm test           # node --test
+pnpm install        # install root tools + plugins/ak-dev/mcp-server workspace
+pnpm run check      # oxlint + oxfmt + tsc + node --test
+pnpm run fix        # oxlint --fix + oxfmt --write
+pnpm run typecheck  # tsc --noEmit
+pnpm test           # node --test
 ```
 
 Run the live MCP smoke test against a local authentik checkout:

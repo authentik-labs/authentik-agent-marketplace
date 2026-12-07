@@ -23,6 +23,7 @@ const none = runtime({
     compose: null,
     dockerComposeWorks: false,
 });
+
 const podman = runtime({
     kind: "podman",
     compose: "podman compose",
@@ -46,10 +47,9 @@ describe("compose commands", () => {
 
     it("has nothing to run without a runtime or compose", () => {
         assert.equal(composeCommand(none, "up"), null);
-        assert.equal(
-            composeCommand(runtime({ compose: null }), "status"),
-            null,
-        );
+
+        assert.equal(composeCommand(runtime({ compose: null }), "status"), null);
+
         assert.equal(composeUpFix(none), null);
     });
 
@@ -58,10 +58,7 @@ describe("compose commands", () => {
             composeUpFix(runtime({ kind: "podman", running: false })) ?? "",
             /^Start Podman/,
         );
-        assert.ok(
-            composeUpFix(runtime({ compose: null }))?.includes(
-                "`docker compose -f",
-            ),
-        );
+
+        assert.ok(composeUpFix(runtime({ compose: null }))?.includes("`docker compose -f"));
     });
 });

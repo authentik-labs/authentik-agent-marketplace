@@ -24,24 +24,20 @@ const CI_PLACEHOLDERS = ["web/dist/standalone/loading/startup.html"];
 type Covers = (path: string) => boolean;
 
 const basename = (p: string) => p.slice(p.lastIndexOf("/") + 1);
-const isPython: Covers = (p) =>
-    p.endsWith(".py") && PY_DIRS.some((d) => p.startsWith(d));
+
+const isPython: Covers = (p) => p.endsWith(".py") && PY_DIRS.some((d) => p.startsWith(d));
 
 const isCargoManifest: Covers = (p) =>
-    ["Cargo.toml", "Cargo.lock"].includes(basename(p)) ||
-    p === ".cargo/deny.toml";
+    ["Cargo.toml", "Cargo.lock"].includes(basename(p)) || p === ".cargo/deny.toml";
 
 const isRust: Covers = (p) => p.endsWith(".rs") || isCargoManifest(p);
-const isWeb: Covers = (p) =>
-    p.startsWith("web/") && !p.startsWith("web/xliff/");
+
+const isWeb: Covers = (p) => p.startsWith("web/") && !p.startsWith("web/xliff/");
 
 const isNodeScript: Covers = (p) =>
     p.startsWith("scripts/node/") ||
     p.startsWith("dev/") ||
-    (!p.includes("/") &&
-        (p.endsWith(".config.ts") ||
-            p.endsWith(".json") ||
-            p.endsWith(".jsonc")));
+    (!p.includes("/") && (p.endsWith(".config.ts") || p.endsWith(".json") || p.endsWith(".jsonc")));
 
 const isLocale: Covers = (p) =>
     p.startsWith("locale/") ||
@@ -53,26 +49,23 @@ const isLocale: Covers = (p) =>
  * `ci-lint-*` targets, run through make exactly as CI runs them.
  */
 export const MAKE_JOBS: Record<string, Covers> = {
-    bandit: isPython,
-    black: isPython,
-    ruff: isPython,
-    mypy: isPython,
-    spellcheck: () => true,
-    catalogs: (p) =>
-        ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"].includes(
-            basename(p),
-        ),
-    locales: isLocale,
+    "bandit": isPython,
+    "black": isPython,
+    "ruff": isPython,
+    "mypy": isPython,
+    "spellcheck": () => true,
+    "catalogs": (p) =>
+        ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"].includes(basename(p)),
+    "locales": isLocale,
     "oxlint-fixtures": (p) => p.startsWith("packages/oxlint-config/"),
-    "pending-migrations": (p) =>
-        p.startsWith("authentik/") && p.endsWith(".py"),
-    migrations: (p) => p.startsWith("authentik/") && p.includes("/migrations/"),
+    "pending-migrations": (p) => p.startsWith("authentik/") && p.endsWith(".py"),
+    "migrations": (p) => p.startsWith("authentik/") && p.includes("/migrations/"),
     "cargo-deny": isCargoManifest,
     "cargo-machete": isRust,
-    clippy: isRust,
-    rustfmt: (p) => p.endsWith(".rs"),
+    "clippy": isRust,
+    "rustfmt": (p) => p.endsWith(".rs"),
     "check-types": isNodeScript,
-    scripts: isNodeScript,
+    "scripts": isNodeScript,
 };
 
 export interface Job {
@@ -89,9 +82,7 @@ export interface Job {
  */
 export function jobs(availableMakeTargets?: Set<string>): Job[] {
     const found: Job[] = Object.entries(MAKE_JOBS)
-        .filter(
-            ([name]) => !availableMakeTargets || availableMakeTargets.has(name),
-        )
+        .filter(([name]) => !availableMakeTargets || availableMakeTargets.has(name))
         .map(([name, covers]) => ({
             name,
             command: ["make", `ci-lint-${name}`],
@@ -122,10 +113,7 @@ export function jobs(availableMakeTargets?: Set<string>): Job[] {
  * CI lint jobs in the target repo this module doesn't know how to map yet.
  */
 export async function unmappedJobs(root: string): Promise<Set<string>> {
-    const all = new Set([
-        ...makefileLintTargets(root),
-        ...(await lintMatrix(root)),
-    ]);
+    const all = new Set([...makefileLintTargets(root), ...(await lintMatrix(root))]);
 
     for (const name of Object.keys(MAKE_JOBS)) {
         all.delete(name);
@@ -256,17 +244,16 @@ export async function lint(
         .filter(({ files }) => files.length);
 
     for (const [index, { job, files }] of planned.entries()) {
-        onProgress(
-            index,
-            planned.length,
-            `${job.name} (${index + 1} of ${planned.length})`,
-        );
+        onProgress(index, planned.length, `${job.name} (${index + 1} of ${planned.length})`);
+
         const [cmd, ...args] = job.command;
+
         const out = await run(cmd!, args, {
             cwd: root,
             env,
             timeoutMs: JOB_TIMEOUT,
         });
+
         const command = job.command.join(" ");
 
         ran.push({
@@ -292,9 +279,7 @@ export async function lint(
     onProgress(
         planned.length,
         planned.length,
-        failed.length
-            ? `${failed.length} failed: ${failed.join(", ")}`
-            : "all passed",
+        failed.length ? `${failed.length} failed: ${failed.join(", ")}` : "all passed",
     );
 
     result.data.jobs = ran;
@@ -303,8 +288,6 @@ export async function lint(
 
     return result.finish(
         `Ran ${ran.length} lint job(s) for ${changed.length} changed file(s): ` +
-            (failed.length
-                ? `${failed.length} failed (${failed.join(", ")})`
-                : "all passed"),
+            (failed.length ? `${failed.length} failed (${failed.join(", ")})` : "all passed"),
     );
 }

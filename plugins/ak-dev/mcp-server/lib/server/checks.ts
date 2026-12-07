@@ -27,9 +27,7 @@ export function registerJob(server: McpServer): void {
             description:
                 "The state and, once finished, the result of a long-running authentik check.",
             inputSchema: z.object({
-                jobId: z
-                    .string()
-                    .describe("The jobId a long-running tool returned."),
+                jobId: z.string().describe("The jobId a long-running tool returned."),
             }),
             annotations: READ_ONLY,
         },
@@ -56,19 +54,12 @@ export function registerLint(server: McpServer): void {
                 paths: z
                     .array(z.string())
                     .optional()
-                    .describe(
-                        "Files to lint. Omit to lint everything changed since base.",
-                    ),
-                base: z
-                    .string()
-                    .default(DEFAULT_BASE)
-                    .describe("Branch to compare against."),
+                    .describe("Files to lint. Omit to lint everything changed since base."),
+                base: z.string().default(DEFAULT_BASE).describe("Branch to compare against."),
                 fix: z
                     .boolean()
                     .default(false)
-                    .describe(
-                        "Apply auto-fixes (black, ruff, rustfmt, oxlint, oxfmt).",
-                    ),
+                    .describe("Apply auto-fixes (black, ruff, rustfmt, oxlint, oxfmt)."),
             }),
             annotations: WRITES_TREE,
         },
@@ -79,11 +70,8 @@ export function registerLint(server: McpServer): void {
                 return repo.error;
             }
 
-            return runJob(
-                ctx,
-                "akdev_lint",
-                { root: repo.root, name: "lint" },
-                (progress) => lint(repo.root, paths ?? [], base, fix, progress),
+            return runJob(ctx, "akdev_lint", { root: repo.root, name: "lint" }, (progress) =>
+                lint(repo.root, paths ?? [], base, fix, progress),
             );
         },
     );
@@ -107,13 +95,8 @@ export function registerGenerated(server: McpServer): void {
                 regenerate: z
                     .enum(["none", "schema"])
                     .default("none")
-                    .describe(
-                        "'schema' rewrites schema.yml and blueprints/schema.json.",
-                    ),
-                base: z
-                    .string()
-                    .default(DEFAULT_BASE)
-                    .describe("Branch to compare against."),
+                    .describe("'schema' rewrites schema.yml and blueprints/schema.json."),
+                base: z.string().default(DEFAULT_BASE).describe("Branch to compare against."),
             }),
             annotations: WRITES_TREE,
         },
@@ -128,28 +111,20 @@ export function registerGenerated(server: McpServer): void {
 
             if (!verdict.ok) {
                 const failed = failedChecks(verdict);
-                const summary = failed
-                    .map((c) => `${c.name}: ${c.detail}`)
-                    .join("; ");
 
-                return refusedResult(
-                    "akdev_generated",
-                    `Database guard refused: ${summary}`,
-                    {
-                        guard: verdict,
-                        allowlistSuggestion: env
-                            ? suggestedAllowlist(env, verdict)
-                            : null,
-                    },
-                );
+                const summary = failed.map((c) => `${c.name}: ${c.detail}`).join("; ");
+
+                return refusedResult("akdev_generated", `Database guard refused: ${summary}`, {
+                    guard: verdict,
+                    allowlistSuggestion: env ? suggestedAllowlist(env, verdict) : null,
+                });
             }
 
             return runJob(
                 ctx,
                 "akdev_generated",
                 { root: repo.root, name: "generated" },
-                (progress) =>
-                    checkGenerated(repo.root, regenerate, base, progress),
+                (progress) => checkGenerated(repo.root, regenerate, base, progress),
             );
         },
     );

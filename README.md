@@ -19,7 +19,7 @@ Open any `goauthentik/authentik` checkout and start working:
 
 ### OpenAI Codex
 
-Clone this repository once, install dependencies (`npm install`), and point Codex at the MCP server in `~/.codex/config.toml` (or in your authentik checkout's `.codex/config.toml`):
+Clone this repository once, install dependencies (`pnpm install`), and point Codex at the MCP server in `~/.codex/config.toml` (or in your authentik checkout's `.codex/config.toml`):
 
 ```toml
 [mcp_servers.authentik-dev]
@@ -88,8 +88,7 @@ See [`docs/upstreaming-plan.md`](docs/upstreaming-plan.md) for the gated, piece-
 ## Development
 
 ```bash
-npm install        # install root lint/typecheck tools and the mcp-server workspace
-npm run lint       # prettier --check + eslint
-npm run typecheck  # tsc --noEmit across workspaces
-npm test           # node --test across workspaces
+pnpm install        # install root lint/typecheck tools and the mcp-server workspace
+pnpm run check      # oxlint + oxfmt + tsc + node --test
+pnpm run fix        # oxlint --fix + oxfmt --write
 ```

@@ -24,9 +24,7 @@ async function workflow(root: string, name: string): Promise<Workflow> {
         throw new Error(formatPackageMissingMessage("yaml"));
     }
 
-    return yaml.parse(
-        readFileSync(join(root, ".github", "workflows", name), "utf8"),
-    ) as Workflow;
+    return yaml.parse(readFileSync(join(root, ".github", "workflows", name), "utf8")) as Workflow;
 }
 
 /**
@@ -35,25 +33,20 @@ async function workflow(root: string, name: string): Promise<Workflow> {
 export function makefileLintTargets(root: string): Set<string> {
     const text = readFileSync(join(root, "Makefile"), "utf8");
 
-    return new Set(
-        [...text.matchAll(/^ci-lint-([a-z0-9-]+):/gm)].map((m) => m[1]!),
-    );
+    return new Set([...text.matchAll(/^ci-lint-([a-z0-9-]+):/gm)].map((m) => m[1]!));
 }
 
 /**
  * The `job:` entries of the lint matrix in ci-main.yml.
  */
 export async function lintMatrix(root: string): Promise<Set<string>> {
-    const matrix =
-        (await workflow(root, "ci-main.yml")).jobs?.lint?.strategy?.matrix ??
-        {};
+    const matrix = (await workflow(root, "ci-main.yml")).jobs?.lint?.strategy?.matrix ?? {};
+
     const entries = [...(matrix.include ?? []), ...(matrix.job ?? [])];
 
     return new Set(
         entries.map((e) =>
-            e && typeof e === "object"
-                ? String((e as { job: unknown }).job)
-                : String(e),
+            e && typeof e === "object" ? String((e as { job: unknown }).job) : String(e),
         ),
     );
 }
@@ -62,8 +55,7 @@ export async function lintMatrix(root: string): Promise<Set<string>> {
  * The paths the `test-gen` job diffs after regenerating.
  */
 export async function genDiffPaths(root: string): Promise<string[]> {
-    for (const step of (await workflow(root, "ci-main.yml")).jobs?.["test-gen"]
-        ?.steps ?? []) {
+    for (const step of (await workflow(root, "ci-main.yml")).jobs?.["test-gen"]?.steps ?? []) {
         const match = /git diff --exit-code -- (.+)/.exec(step.run ?? "");
 
         if (match) {

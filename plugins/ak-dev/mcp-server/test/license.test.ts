@@ -20,23 +20,14 @@ let otherRoot: Buffer;
 let leafKey: string;
 let chain: string[];
 
-const openssl = (...args: string[]) =>
-    execFileSync("openssl", args, { cwd: dir, stdio: "pipe" });
+const openssl = (...args: string[]) => execFileSync("openssl", args, { cwd: dir, stdio: "pipe" });
 
 function der(pem: string): string {
     return pem.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
 }
 
 function makeCA(name: string, issuer?: string): void {
-    openssl(
-        "ecparam",
-        "-name",
-        "secp384r1",
-        "-genkey",
-        "-noout",
-        "-out",
-        `${name}.key`,
-    );
+    openssl("ecparam", "-name", "secp384r1", "-genkey", "-noout", "-out", `${name}.key`);
 
     if (!issuer) {
         openssl(
@@ -65,16 +56,7 @@ function makeCA(name: string, issuer?: string): void {
         "basicConstraints=critical,CA:TRUE\nkeyUsage=critical,keyCertSign,digitalSignature\n",
     );
 
-    openssl(
-        "req",
-        "-new",
-        "-key",
-        `${name}.key`,
-        "-subj",
-        `/CN=${name}`,
-        "-out",
-        `${name}.csr`,
-    );
+    openssl("req", "-new", "-key", `${name}.key`, "-subj", `/CN=${name}`, "-out", `${name}.csr`);
 
     openssl(
         "x509",
@@ -96,8 +78,8 @@ function makeCA(name: string, issuer?: string): void {
 }
 
 function license(claims: Record<string, unknown>, x5c = chain): string {
-    const encode = (v: object) =>
-        Buffer.from(JSON.stringify(v)).toString("base64url");
+    const encode = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
+
     const input = `${encode({ alg: "ES512", typ: "JWT", x5c })}.${encode(claims)}`;
 
     const signature = sign("sha512", Buffer.from(input), {
@@ -115,6 +97,7 @@ const DEV = {
     non_production: true,
     dev_test: true,
 };
+
 const STAGING = { name: "staging", exp: 1, aud: "x", non_production: true };
 
 before(() => {
@@ -126,9 +109,8 @@ before(() => {
     root = readFileSync(join(dir, "root.pem"));
     otherRoot = readFileSync(join(dir, "other.pem"));
     leafKey = readFileSync(join(dir, "leaf.key"), "utf8");
-    chain = ["leaf", "intermediate"].map((n) =>
-        der(readFileSync(join(dir, `${n}.pem`), "utf8")),
-    );
+
+    chain = ["leaf", "intermediate"].map((n) => der(readFileSync(join(dir, `${n}.pem`), "utf8")));
 });
 
 after(() => rmSync(dir, { recursive: true, force: true }));
@@ -162,10 +144,8 @@ describe("licenseSignal", () => {
     it("passes with no license, or only verified dev_test licenses", () => {
         assert.equal(licenseSignal([], root).tripped, false);
         assert.equal(licenseSignal(null, root).tripped, false);
-        assert.equal(
-            licenseSignal([license(DEV), license(DEV)], root).tripped,
-            false,
-        );
+
+        assert.equal(licenseSignal([license(DEV), license(DEV)], root).tripped, false);
     });
 
     it("fires for a non_production license without dev_test", () => {
@@ -173,17 +153,13 @@ describe("licenseSignal", () => {
     });
 
     it("fires when any one license isn't dev_test", () => {
-        assert.equal(
-            licenseSignal([license(DEV), license(STAGING)], root).tripped,
-            true,
-        );
+        assert.equal(licenseSignal([license(DEV), license(STAGING)], root).tripped, true);
     });
 
     it("fires for a dev_test claim from an untrusted chain, and says why", () => {
         const result = licenseSignal([license(DEV)], otherRoot);
         assert.equal(result.tripped, true);
-        assert.ok(
-            result.detail.includes("doesn't lead to authentik's licensing CA"),
-        );
+
+        assert.ok(result.detail.includes("doesn't lead to authentik's licensing CA"));
     });
 });

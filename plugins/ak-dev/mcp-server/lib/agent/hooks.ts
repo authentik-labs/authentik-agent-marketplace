@@ -15,13 +15,7 @@ import { run, tail } from "#process";
 import { findAuthentikRepo } from "#repo";
 import { loadCurrent, storeDir } from "#results/store";
 
-export const GENERATED_TRIGGERS = [
-    "models.py",
-    "serializers.py",
-    "api.py",
-    "urls.py",
-    "views.py",
-];
+export const GENERATED_TRIGGERS = ["models.py", "serializers.py", "api.py", "urls.py", "views.py"];
 
 export interface HookInput {
     session_id?: string;
@@ -43,10 +37,7 @@ export function triggersGeneratedCheck(rel: string): boolean {
         return false;
     }
 
-    return (
-        GENERATED_TRIGGERS.includes(basename(rel)) ||
-        rel.includes("/migrations/")
-    );
+    return GENERATED_TRIGGERS.includes(basename(rel)) || rel.includes("/migrations/");
 }
 
 function sessionStart(root: string): void {
@@ -75,7 +66,8 @@ function sessionStart(root: string): void {
 }
 
 /**
- * Resolve an installed tool binary in the target checkout without triggering workspace installation.
+ * Resolve an installed tool binary in the target checkout without triggering workspace
+ * installation.
  */
 function bin(root: string, dir: string, tool: string): string | null {
     const path = join(root, dir, "node_modules", ".bin", tool);
@@ -127,9 +119,7 @@ async function lintFile(root: string, rel: string): Promise<string | null> {
             continue;
         }
 
-        problems.push(
-            `$ ${cmd.join(" ").replace(`${root}/`, "")}\n${tail(out, 1500)}`,
-        );
+        problems.push(`$ ${cmd.join(" ").replace(`${root}/`, "")}\n${tail(out, 1500)}`);
     }
 
     return problems.length ? problems.join("\n") : null;
@@ -178,9 +168,8 @@ function stop(root: string, input: HookInput): void {
 
     const session = String(input.session_id ?? "");
     const marker = join(storeDir(root), "stop-blocked");
-    const blocked = new Set(
-        existsSync(marker) ? readFileSync(marker, "utf8").split("\n") : [],
-    );
+
+    const blocked = new Set(existsSync(marker) ? readFileSync(marker, "utf8").split("\n") : []);
 
     if (blocked.has(session)) {
         return;
@@ -227,10 +216,8 @@ export async function runHook(name: HookName): Promise<number> {
         }
 
         const raw = readFileSync(0, "utf8");
-        await HOOKS[name](
-            root,
-            raw.trim() ? (JSON.parse(raw) as HookInput) : {},
-        );
+
+        await HOOKS[name](root, raw.trim() ? (JSON.parse(raw) as HookInput) : {});
     } catch {
         // A broken hook must never block a session or an edit.
     }

@@ -21,9 +21,7 @@ export async function registerSkills(server: McpServer): Promise<void> {
                 name: z
                     .string()
                     .optional()
-                    .describe(
-                        "Skill to read, such as 'testing'. Omit to list all skills.",
-                    ),
+                    .describe("Skill to read, such as 'testing'. Omit to list all skills."),
             }),
             annotations: READ_ONLY,
         },
@@ -48,8 +46,6 @@ export async function registerSkills(server: McpServer): Promise<void> {
     try {
         (await loadSkills(SKILLS_DIR)).attach(server);
     } catch (error) {
-        process.stderr.write(
-            `skills extension not attached: ${(error as Error).message}\n`,
-        );
+        process.stderr.write(`skills extension not attached: ${(error as Error).message}\n`);
     }
 }

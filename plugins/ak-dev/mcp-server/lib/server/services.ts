@@ -21,9 +21,7 @@ export function registerServices(server: McpServer): void {
                 "or 'down'. For 'up' and 'down': " +
                 JOB_NOTE,
             inputSchema: z.object({
-                action: z
-                    .enum(["up", "down", "status"])
-                    .describe("What to do."),
+                action: z.enum(["up", "down", "status"]).describe("What to do."),
             }),
             annotations: {
                 readOnlyHint: false,

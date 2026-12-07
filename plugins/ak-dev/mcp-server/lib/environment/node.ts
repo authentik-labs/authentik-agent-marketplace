@@ -29,9 +29,7 @@ export interface ChooseOptions {
 
 export function requiredNodeRange(root: string): string | null {
     try {
-        const pkg = JSON.parse(
-            readFileSync(join(root, "package.json"), "utf8"),
-        ) as {
+        const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
             engines?: { node?: string };
         };
 
@@ -48,9 +46,7 @@ export function nvmDir(): string {
 /**
  * Versions nvm has installed, newest first, each with its `bin` directory.
  */
-export function nvmVersions(
-    dir = nvmDir(),
-): { version: string; bin: string }[] {
+export function nvmVersions(dir = nvmDir()): { version: string; bin: string }[] {
     const root = join(dir, "versions", "node");
 
     if (!existsSync(root)) {
@@ -80,26 +76,19 @@ function suggestedMajor(range: string): string | null {
     return majors.length ? String(Math.max(...majors)) : null;
 }
 
-export function chooseNode(
-    root?: string,
-    options: ChooseOptions = {},
-): NodeChoice {
+export function chooseNode(root?: string, options: ChooseOptions = {}): NodeChoice {
     const current = options.current ?? process.versions.node;
+
     const range =
-        options.range !== undefined
-            ? options.range
-            : root
-              ? requiredNodeRange(root)
-              : null;
+        options.range !== undefined ? options.range : root ? requiredNodeRange(root) : null;
 
     if (!range || satisfiesRange(current, range)) {
         return { current, range, ok: true, switchTo: null, hint: null };
     }
 
     const dir = options.nvmDir ?? nvmDir();
-    const switchTo = nvmVersions(dir).find(({ version }) =>
-        satisfiesRange(version, range),
-    );
+
+    const switchTo = nvmVersions(dir).find(({ version }) => satisfiesRange(version, range));
 
     if (switchTo) {
         return { current, range, ok: false, switchTo, hint: null };
@@ -141,10 +130,7 @@ export function describeNode(choice: NodeChoice): string {
 /**
  * `env` with the chosen Node first on PATH, so global tools like pnpm run under it too.
  */
-export function withNode(
-    env: NodeJS.ProcessEnv,
-    choice: NodeChoice,
-): NodeJS.ProcessEnv {
+export function withNode(env: NodeJS.ProcessEnv, choice: NodeChoice): NodeJS.ProcessEnv {
     if (!choice.switchTo) {
         return env;
     }
@@ -159,7 +145,5 @@ export function withNode(
  * The node binary for child processes.
  */
 export function nodeBinary(choice: NodeChoice): string {
-    return choice.switchTo
-        ? join(choice.switchTo.bin, "node")
-        : process.execPath;
+    return choice.switchTo ? join(choice.switchTo.bin, "node") : process.execPath;
 }

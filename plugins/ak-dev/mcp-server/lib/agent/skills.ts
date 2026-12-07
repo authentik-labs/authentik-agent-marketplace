@@ -39,9 +39,7 @@ export async function listSkills(dir = SKILLS_DIR): Promise<SkillSummary[]> {
         const meta: unknown = front && yaml ? yaml.parse(front) : {};
 
         const description =
-            meta && typeof meta === "object"
-                ? (meta as { description?: unknown }).description
-                : "";
+            meta && typeof meta === "object" ? (meta as { description?: unknown }).description : "";
 
         return {
             name,

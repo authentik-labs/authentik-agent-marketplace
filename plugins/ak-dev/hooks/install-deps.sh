@@ -30,8 +30,16 @@ fi
 mkdir -p "$store"
 
 if ! diff -q "$srv/package.json" "$store/package.json" >/dev/null 2>&1; then
+  install_cmd() {
+    if command -v pnpm >/dev/null 2>&1; then
+      pnpm install --prod --no-frozen-lockfile
+    else
+      npm install --no-audit --no-fund --omit=dev
+    fi
+  }
+
   if cp "$srv/package.json" "$store/package.json" \
-      && (cd "$store" && npm install --no-audit --no-fund --omit=dev >/dev/null 2>&1); then
+      && (cd "$store" && install_cmd >/dev/null 2>&1); then
     :
   else
     rm -f "$store/package.json"

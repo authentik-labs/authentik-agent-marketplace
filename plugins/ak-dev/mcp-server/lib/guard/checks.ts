@@ -23,9 +23,7 @@ export function allowEntry(env: Environment): AllowEntry | null {
 
     return (
         env.config.allowedDatabases.find(
-            (e) =>
-                String(e.name) === name &&
-                (e.host === undefined || String(e.host) === host),
+            (e) => String(e.name) === name && (e.host === undefined || String(e.host) === host),
         ) ?? null
     );
 }
@@ -71,9 +69,7 @@ export function staticChecks(env: Environment, environ = process.env): Check[] {
         {
             name: "no_token",
             ok: !token,
-            detail: token
-                ? "AUTHENTIK_TOKEN is set in this shell"
-                : "AUTHENTIK_TOKEN isn't set",
+            detail: token ? "AUTHENTIK_TOKEN is set in this shell" : "AUTHENTIK_TOKEN isn't set",
             fix:
                 "Unset AUTHENTIK_TOKEN in the shell that starts the agent, or start the agent " +
                 "from another shell. The server never reads it either way.",
@@ -86,10 +82,7 @@ export function staticChecks(env: Environment, environ = process.env): Check[] {
         checks.push({
             name: "running",
             ok: postgres.kind !== "down",
-            detail:
-                postgres.kind === "down"
-                    ? postgres.detail
-                    : "Postgres accepts connections",
+            detail: postgres.kind === "down" ? postgres.detail : "Postgres accepts connections",
             fix,
         });
     }

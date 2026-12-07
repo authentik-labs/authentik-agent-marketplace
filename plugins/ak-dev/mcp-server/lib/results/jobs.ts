@@ -34,8 +34,7 @@ function view(job: Job): JobState {
         jobId: job.id,
         tool: job.tool,
         state: job.error ? "failed" : job.result ? "done" : "running",
-        seconds:
-            Math.round(((job.finished ?? Date.now()) - job.started) / 100) / 10,
+        seconds: Math.round(((job.finished ?? Date.now()) - job.started) / 100) / 10,
         result: job.result ? job.result.toJSON() : null,
         error: job.error,
     };
@@ -74,10 +73,8 @@ export function start(
                 job.finished = Date.now();
             },
             (error: unknown) => {
-                job.error =
-                    error instanceof Error
-                        ? (error.stack ?? error.message)
-                        : String(error);
+                job.error = error instanceof Error ? (error.stack ?? error.message) : String(error);
+
                 job.finished = Date.now();
             },
         );

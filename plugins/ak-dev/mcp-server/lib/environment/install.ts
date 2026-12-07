@@ -79,6 +79,7 @@ export async function installCheckout(
 
     const targets = installTargets(root);
     const env = withNode({ ...process.env }, node);
+
     const steps: {
         target: string;
         ok: boolean;
@@ -87,11 +88,7 @@ export async function installCheckout(
     }[] = [];
 
     for (const [index, target] of targets.entries()) {
-        progress(
-            index,
-            targets.length,
-            `make ${target} (${index + 1} of ${targets.length})`,
-        );
+        progress(index, targets.length, `make ${target} (${index + 1} of ${targets.length})`);
 
         const out = await run("make", [target], {
             cwd: root,
@@ -121,11 +118,7 @@ export async function installCheckout(
     progress(targets.length, targets.length, "installed");
     result.data = { steps, node };
 
-    const using = node.switchTo
-        ? ` (using nvm Node ${node.switchTo.version})`
-        : "";
+    const using = node.switchTo ? ` (using nvm Node ${node.switchTo.version})` : "";
 
-    return result.finish(
-        `Installed checkout dependencies via \`make install\`${using}`,
-    );
+    return result.finish(`Installed checkout dependencies via \`make install\`${using}`);
 }

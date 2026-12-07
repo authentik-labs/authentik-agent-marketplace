@@ -22,10 +22,9 @@ function makeTempDir(prefix: string): string {
 
 function makeFakeAuthentik(dir: string): void {
     mkdirSync(join(dir, "authentik", "lib"), { recursive: true });
-    writeFileSync(
-        join(dir, "authentik", "lib", "default.yml"),
-        "debug: false\n",
-    );
+
+    writeFileSync(join(dir, "authentik", "lib", "default.yml"), "debug: false\n");
+
     writeFileSync(
         join(dir, "Makefile"),
         "install: node-install web-install core-install  ## Install deps\n",
@@ -53,14 +52,10 @@ describe("repo detection", () => {
         assert.equal(findAuthentikRepo(fake, {}), fake);
 
         const unrelated = makeTempDir("akdev-other-");
-        assert.equal(
-            findAuthentikRepo(unrelated, { AUTHENTIK_REPO: fake }),
-            fake,
-        );
-        assert.equal(
-            findAuthentikRepo(unrelated, { AUTHENTIK_REPO: unrelated }),
-            null,
-        );
+
+        assert.equal(findAuthentikRepo(unrelated, { AUTHENTIK_REPO: fake }), fake);
+
+        assert.equal(findAuthentikRepo(unrelated, { AUTHENTIK_REPO: unrelated }), null);
     });
 });
 
@@ -79,13 +74,8 @@ describe("checkout install helpers", () => {
         const fake = makeTempDir("akdev-make-");
         makeFakeAuthentik(fake);
 
-        assert.deepEqual(installTargets(fake), [
-            "node-install",
-            "web-install",
-            "core-install",
-        ]);
-        assert.deepEqual(installTargets(fake, "install:\n\techo hi\n"), [
-            "install",
-        ]);
+        assert.deepEqual(installTargets(fake), ["node-install", "web-install", "core-install"]);
+
+        assert.deepEqual(installTargets(fake, "install:\n\techo hi\n"), ["install"]);
     });
 });

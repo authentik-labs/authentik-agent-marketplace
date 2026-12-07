@@ -20,9 +20,9 @@ export function allowlistChanged(env: Environment): boolean {
         .digest("hex");
 
     const marker = join(storeDir(env.root), "allowlist.sha256");
-    const previous = existsSync(marker)
-        ? readFileSync(marker, "utf8").trim()
-        : null;
+
+    const previous = existsSync(marker) ? readFileSync(marker, "utf8").trim() : null;
+
     writeFileSync(marker, digest);
 
     return previous !== null && previous !== digest;
@@ -31,10 +31,7 @@ export function allowlistChanged(env: Environment): boolean {
 /**
  * The local.env.yml entry that would admit this database, for the person to review.
  */
-export function suggestedAllowlist(
-    env: Environment,
-    failed: Check[],
-): string | null {
+export function suggestedAllowlist(env: Environment, failed: Check[]): string | null {
     const signals = failed
         .filter((c) => c.name.startsWith("signal_"))
         .map((c) => c.name.slice("signal_".length));
@@ -45,11 +42,7 @@ export function suggestedAllowlist(
         return null;
     }
 
-    const lines = [
-        "dev_mcp:",
-        "  allowed_databases:",
-        `    - name: ${env.config.pgName.value}`,
-    ];
+    const lines = ["dev_mcp:", "  allowed_databases:", `    - name: ${env.config.pgName.value}`];
 
     if (remote) {
         lines.push(`      host: ${env.config.pgHost.value}`);

@@ -29,9 +29,7 @@ async function detectRuntime(): Promise<Runtime> {
         const detail = ver.stdout.trim();
 
         return {
-            kind: detail.toLowerCase().includes("podman")
-                ? "podman-docker-shim"
-                : "docker",
+            kind: detail.toLowerCase().includes("podman") ? "podman-docker-shim" : "docker",
             running: info.code === 0,
             compose: compose.code === 0 ? "docker compose" : null,
             dockerComposeWorks: compose.code === 0 && info.code === 0,

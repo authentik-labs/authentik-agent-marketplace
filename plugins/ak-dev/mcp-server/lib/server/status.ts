@@ -2,10 +2,7 @@
  * @file `akdev_status`: what the server sees, checkout readiness, and the DB guard's verdict.
  */
 
-import {
-    LANGUAGE_SERVER_COMMANDS,
-    publicEnvironment,
-} from "#environment/discover";
+import { LANGUAGE_SERVER_COMMANDS, publicEnvironment } from "#environment/discover";
 import { checkoutMissingDeps } from "#environment/install";
 import { chooseNode, describeNode } from "#environment/node";
 import { DEFAULT_BASE, branch, mergeBase } from "#git";
@@ -54,14 +51,10 @@ export function registerStatus(server: McpServer): void {
             }
 
             if (verdict.allowlistChanged) {
-                notes.push(
-                    "The database allowlist changed since the last run. Check that change.",
-                );
+                notes.push("The database allowlist changed since the last run. Check that change.");
             }
 
-            for (const [name, found] of Object.entries(
-                env?.languageServers ?? {},
-            )) {
+            for (const [name, found] of Object.entries(env?.languageServers ?? {})) {
                 if (found !== null) {
                     continue;
                 }
@@ -82,9 +75,7 @@ export function registerStatus(server: McpServer): void {
                 node,
                 environment: env ? publicEnvironment(env) : null,
                 guard: verdict,
-                allowlistSuggestion: env
-                    ? suggestedAllowlist(env, verdict)
-                    : null,
+                allowlistSuggestion: env ? suggestedAllowlist(env, verdict) : null,
                 notes,
             });
         },

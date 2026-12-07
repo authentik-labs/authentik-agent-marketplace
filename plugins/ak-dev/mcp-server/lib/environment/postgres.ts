@@ -11,13 +11,7 @@ import { portOwner } from "#environment/runtime";
 /**
  * `down`: the host is this machine, but connections to the port are refused or time out.
  */
-export type PostgresKind =
-    | "container"
-    | "socket"
-    | "local"
-    | "down"
-    | "remote"
-    | "unknown";
+export type PostgresKind = "container" | "socket" | "local" | "down" | "remote" | "unknown";
 
 export interface Postgres {
     kind: PostgresKind;
@@ -46,10 +40,7 @@ export async function isLoopback(host: string): Promise<boolean> {
     try {
         const addresses = await lookup(host, { all: true });
 
-        return (
-            addresses.length > 0 &&
-            addresses.every((a) => loopbackAddress(a.address))
-        );
+        return addresses.length > 0 && addresses.every((a) => loopbackAddress(a.address));
     } catch {
         return false;
     }
@@ -58,11 +49,7 @@ export async function isLoopback(host: string): Promise<boolean> {
 /**
  * Whether anything accepts a TCP connection on `host:port`.
  */
-export function listening(
-    host: string,
-    port: number,
-    timeoutMs = 1_500,
-): Promise<boolean> {
+export function listening(host: string, port: number, timeoutMs = 1_500): Promise<boolean> {
     return new Promise((resolve) => {
         const socket = createConnection({ host: host || "localhost", port });
 

@@ -2,75 +2,53 @@
     "name": "@authentik-community/agent-marketplace",
     "version": "2.0.0",
     "description": "Agent skills and local developer tools for authentik",
+    "keywords": [
+        "claude-plugin",
+        "cursor-plugin",
+        "marketplace",
+        "mcp",
+        "pi-package",
+        "skills"
+    ],
     "homepage": "https://github.com/authentik-community/authentik-agent-marketplace#readme",
     "bugs": {
         "url": "https://github.com/authentik-community/authentik-agent-marketplace/issues"
     },
+    "license": "MIT",
+    "author": "Authentik Security Inc.",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/authentik-community/authentik-agent-marketplace.git"
     },
-    "license": "MIT",
-    "author": "Authentik Security Inc.",
     "type": "module",
+    "scripts": {
+        "check": "run-s lint:check format:check typecheck test",
+        "fix": "run-s lint format",
+        "format": "oxfmt --write .",
+        "format:check": "oxfmt --check .",
+        "lint": "oxlint --fix",
+        "lint:check": "oxlint --max-warnings=0",
+        "test": "pnpm -r --if-present run test",
+        "typecheck": "pnpm -r --if-present run typecheck"
+    },
     "devDependencies": {
-        "@goauthentik/eslint-config": "^2.0.0",
-        "@goauthentik/prettier-config": "^3.5.0",
+        "@goauthentik/oxfmt-config": "^9.1.0",
+        "@goauthentik/oxlint-config": "^1.0.1",
         "@goauthentik/tsconfig": "^2.0.0",
-        "@stylistic/eslint-plugin": "^5.10.0",
-        "@types/node": "^26.0.0",
-        "eslint": "^9.39.4",
+        "@types/node": "catalog:",
         "npm-run-all": "^4.1.5",
-        "prettier": "^3.8.3",
-        "prettier-plugin-packagejson": "^3.0.2",
-        "typescript": "^6.0.3",
-        "typescript-eslint": "^8.60.1"
+        "oxfmt": "catalog:",
+        "oxlint": "catalog:",
+        "typescript": "catalog:"
     },
-    "overrides": {
-        "@goauthentik/eslint-config": {
-            "typescript": "$typescript"
-        },
-        "@goauthentik/prettier-config": {
-            "prettier": "$prettier",
-            "prettier-plugin-packagejson": "$prettier-plugin-packagejson"
-        },
-        "@typescript-eslint/parser": {
-            "typescript": "$typescript"
-        },
-        "@typescript-eslint/utils": {
-            "typescript": "$typescript"
-        },
-        "format-imports": {
-            "eslint": "$eslint"
-        },
-        "typescript-eslint": {
-            "typescript": "$typescript"
-        }
+    "engines": {
+        "node": "^24.22.3 || >=26.13.1",
+        "pnpm": ">=12.4.0"
     },
-    "workspaces": [
-        "plugins/ak-dev/mcp-server"
-    ],
-    "keywords": [
-        "pi-package",
-        "claude-plugin",
-        "cursor-plugin",
-        "marketplace",
-        "skills",
-        "mcp"
-    ],
+    "packageManager": "pnpm@12.23.0+sha512.02da94ffaf133f46074322afe552f90d40b5f71ae259aefbccdacc5085b1d617e98d65e0131f5748b9b67445978ee5055d7d59a473f1eef0d504854fefcd5975",
     "pi": {
         "skills": [
             "./plugins/ak-dev/skills"
         ]
-    },
-    "scripts": {
-        "lint": "run-s lint:prettier:check lint:eslint:check",
-        "lint:eslint:check": "eslint .",
-        "lint:eslint:fix": "eslint --fix .",
-        "lint:fix": "run-s lint:prettier:fix lint:eslint:fix",
-        "lint:prettier:check": "prettier --cache --check -u .",
-        "lint:prettier:fix": "prettier --cache --write -u .",
-        "test": "npm run test --workspaces --if-present",
-        "typecheck": "npm run typecheck --workspaces --if-present"
     }
 }

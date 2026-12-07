@@ -23,11 +23,7 @@ export interface RunOptions {
     input?: string;
 }
 
-export function run(
-    command: string,
-    args: string[],
-    options: RunOptions = {},
-): Promise<RunResult> {
+export function run(command: string, args: string[], options: RunOptions = {}): Promise<RunResult> {
     const { timeoutMs = 30_000, env, cwd = process.cwd(), input } = options;
 
     return new Promise((resolve) => {
@@ -59,6 +55,7 @@ export function run(
 
         timer = setTimeout(() => {
             child.kill("SIGTERM");
+
             finish({
                 code: 124,
                 stdout,
@@ -69,15 +66,14 @@ export function run(
         child.stdout?.on("data", (chunk: Buffer) => {
             stdout += chunk.toString();
         });
+
         child.stderr?.on("data", (chunk: Buffer) => {
             stderr += chunk.toString();
         });
-        child.on("error", (error) =>
-            finish({ code: 127, stdout, stderr: error.message }),
-        );
-        child.on("close", (code) =>
-            finish({ code: code ?? 1, stdout, stderr }),
-        );
+
+        child.on("error", (error) => finish({ code: 127, stdout, stderr: error.message }));
+
+        child.on("close", (code) => finish({ code: code ?? 1, stdout, stderr }));
 
         if (child.stdin) {
             child.stdin.on("error", () => {});

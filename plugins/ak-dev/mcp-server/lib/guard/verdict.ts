@@ -3,10 +3,7 @@
  */
 
 import { type Environment, discover } from "#environment/discover";
-import {
-    allowlistChanged,
-    suggestedAllowlist as suggest,
-} from "#guard/allowlist";
+import { allowlistChanged, suggestedAllowlist as suggest } from "#guard/allowlist";
 import { type Check, staticChecks } from "#guard/checks";
 import { databaseChecks } from "#guard/signals";
 
@@ -20,13 +17,9 @@ export interface Verdict {
     allowlistChanged: boolean;
 }
 
-export const failedChecks = (verdict: Verdict) =>
-    verdict.checks.filter((c) => !c.ok);
+export const failedChecks = (verdict: Verdict) => verdict.checks.filter((c) => !c.ok);
 
-export async function evaluate(
-    env: Environment,
-    connect = true,
-): Promise<Verdict> {
+export async function evaluate(env: Environment, connect = true): Promise<Verdict> {
     const checks = staticChecks(env);
 
     if (connect && checks.every((c) => c.ok)) {
@@ -41,9 +34,7 @@ export async function evaluate(
 
     return {
         ok: checks.every((c) => c.ok),
-        checks: checks.map(({ fix, ...check }) =>
-            check.ok ? check : { ...check, fix },
-        ),
+        checks: checks.map(({ fix, ...check }) => (check.ok ? check : { ...check, fix })),
         allowlistChanged: allowlistChanged(env),
     };
 }
@@ -83,9 +74,6 @@ export async function inspect(
 /**
  * The local.env.yml entry that would admit this database, for the person to review.
  */
-export function suggestedAllowlist(
-    env: Environment,
-    verdict: Verdict,
-): string | null {
+export function suggestedAllowlist(env: Environment, verdict: Verdict): string | null {
     return suggest(env, failedChecks(verdict));
 }

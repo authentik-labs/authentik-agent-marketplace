@@ -20,9 +20,7 @@ export function licensingRootPath(repoRoot: string): string {
 }
 
 function decodeJSON(segment: string): Record<string, unknown> {
-    const value: unknown = JSON.parse(
-        Buffer.from(segment, "base64url").toString("utf8"),
-    );
+    const value: unknown = JSON.parse(Buffer.from(segment, "base64url").toString("utf8"));
 
     if (!value || typeof value !== "object") {
         throw new TypeError("not a JSON object");
@@ -42,11 +40,7 @@ export function verifyLicense(jwt: string, root: Buffer): LicenseCheck {
         return { verified: false, reason: "not a JWT" };
     }
 
-    const [headerPart, payloadPart, signaturePart] = parts as [
-        string,
-        string,
-        string,
-    ];
+    const [headerPart, payloadPart, signaturePart] = parts as [string, string, string];
 
     let header: Record<string, unknown>;
     let claims: Record<string, unknown>;
@@ -84,14 +78,10 @@ export function verifyLicense(jwt: string, root: Buffer): LicenseCheck {
 
     try {
         leaf = new X509Certificate(Buffer.from(String(x5c[0]), "base64"));
-        intermediate = new X509Certificate(
-            Buffer.from(String(x5c[1]), "base64"),
-        );
 
-        if (
-            !issuedBy(leaf, intermediate) ||
-            !issuedBy(intermediate, new X509Certificate(root))
-        ) {
+        intermediate = new X509Certificate(Buffer.from(String(x5c[1]), "base64"));
+
+        if (!issuedBy(leaf, intermediate) || !issuedBy(intermediate, new X509Certificate(root))) {
             return {
                 verified: false,
                 reason: "certificate chain doesn't lead to authentik's licensing CA",

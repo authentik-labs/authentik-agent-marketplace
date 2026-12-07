@@ -17,20 +17,13 @@ export function storeDir(root: string, ...sub: string[]): string {
 
 export function save(root: string, name: string, result: Result): void {
     result.fingerprint ??= fingerprint(root);
-    writeFileSync(
-        join(storeDir(root, "results"), `${name}.json`),
-        JSON.stringify(result, null, 2),
-    );
+
+    writeFileSync(join(storeDir(root, "results"), `${name}.json`), JSON.stringify(result, null, 2));
 }
 
 export function load(root: string, name: string): ResultData | null {
     try {
-        return JSON.parse(
-            readFileSync(
-                join(storeDir(root, "results"), `${name}.json`),
-                "utf8",
-            ),
-        );
+        return JSON.parse(readFileSync(join(storeDir(root, "results"), `${name}.json`), "utf8"));
     } catch {
         return null;
     }

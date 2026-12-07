@@ -26,10 +26,7 @@ const READY_TIMEOUT_MS = 60_000;
 /**
  * The compose command for `action` on this machine, or null when there's no runtime or compose.
  */
-export function composeCommand(
-    runtime: Runtime,
-    action: ServicesAction,
-): string[] | null {
+export function composeCommand(runtime: Runtime, action: ServicesAction): string[] | null {
     if (runtime.kind === "none" || !runtime.compose) {
         return null;
     }
@@ -59,8 +56,8 @@ export function composeUpFix(runtime: Runtime): string | null {
     const engine = runtime.kind === "docker" ? "Docker" : "Podman";
     const binary = runtime.kind === "podman" ? "podman" : "docker";
     const up = `${runtime.compose ?? `${binary} compose`} -f ${COMPOSE_FILE} up -d ${SERVICES.join(" ")}`;
-    const tailText =
-        "(PostgreSQL 18 on 127.0.0.1:5432, and S3), or start your own Postgres.";
+
+    const tailText = "(PostgreSQL 18 on 127.0.0.1:5432, and S3), or start your own Postgres.";
 
     if (!runtime.running) {
         return `Start ${engine}, then run \`${up}\` ${tailText}`;
@@ -82,9 +79,7 @@ export interface PostgresTarget {
  * Where authentik will connect, from its resolved config, so `up` waits on the same address the
  * guard checks. Falls back to the compose file's address when config can't be read.
  */
-export async function postgresTarget(
-    root: string,
-): Promise<PostgresTarget | null> {
+export async function postgresTarget(root: string): Promise<PostgresTarget | null> {
     const config = await loadConfig(root);
 
     if (config.error) {
@@ -104,10 +99,7 @@ export async function postgresTarget(
     };
 }
 
-async function waitForPostgres({
-    host,
-    port,
-}: PostgresTarget): Promise<boolean> {
+async function waitForPostgres({ host, port }: PostgresTarget): Promise<boolean> {
     const deadline = Date.now() + READY_TIMEOUT_MS;
 
     while (Date.now() < deadline) {
@@ -144,18 +136,12 @@ export async function services(
     if (!runtime.running) {
         result.fail();
 
-        return result.finish(
-            `${runtime.kind} isn't running; start it and try again`,
-        );
+        return result.finish(`${runtime.kind} isn't running; start it and try again`);
     }
 
     const total = action === "up" ? 2 : 1;
 
-    progress(
-        0,
-        total,
-        action === "up" ? "pulling images and starting containers" : action,
-    );
+    progress(0, total, action === "up" ? "pulling images and starting containers" : action);
 
     const out = await run(command!, args, {
         cwd: root,
@@ -172,14 +158,10 @@ export async function services(
     }
 
     if (action === "up") {
-        const address =
-            target === undefined ? await postgresTarget(root) : target;
+        const address = target === undefined ? await postgresTarget(root) : target;
 
         if (!address) {
-            result.unsure(
-                "Postgres",
-                "configured on a Unix socket; there is no port to wait on",
-            );
+            result.unsure("Postgres", "configured on a Unix socket; there is no port to wait on");
 
             return result.finish(`Started ${SERVICES.join(" and ")}`);
         }
@@ -190,11 +172,8 @@ export async function services(
 
         const ready = await waitForPostgres(address);
 
-        progress(
-            2,
-            total,
-            ready ? "Postgres is ready" : "Postgres didn't answer in time",
-        );
+        progress(2, total, ready ? "Postgres is ready" : "Postgres didn't answer in time");
+
         result.data.postgresReady = ready;
 
         if (!ready) {
@@ -214,9 +193,7 @@ export async function services(
     }
 
     if (action === "down") {
-        return result.finish(
-            "Stopped and removed the dev containers; their volumes are kept",
-        );
+        return result.finish("Stopped and removed the dev containers; their volumes are kept");
     }
 
     return result.finish("Listed the dev containers");

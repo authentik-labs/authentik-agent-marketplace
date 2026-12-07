@@ -3,7 +3,7 @@
  */
 
 export const PLUGIN_INSTALL_HINT =
-    "Run `npm install` in the plugin's mcp-server directory (or start a new Claude Code session so the SessionStart hook installs it).";
+    "Run `pnpm install` at the marketplace repo root (or start a new Claude Code session so the SessionStart hook installs it).";
 
 function isMissingModule(error: unknown): boolean {
     return (error as { code?: string } | null)?.code === "ERR_MODULE_NOT_FOUND";

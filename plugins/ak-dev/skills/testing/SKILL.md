@@ -116,5 +116,5 @@ That project is configured headless.
   picks the first by slug and every login breaks.
 - **`@vendor-network` CAPTCHA tests** need the vendors' servers. CI skips them.
 - **Colocated `src/**/\*.test.ts`files aren't type-checked** by`tsc`, so type errors in
-them pass CI. Test Lit components through their public surface instead of their
-`protected` members.
+  them pass CI. Test Lit components through their public surface instead of their
+  `protected` members.
